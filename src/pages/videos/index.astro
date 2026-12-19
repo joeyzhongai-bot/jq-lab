@@ -1,0 +1,115 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, sortByDateDesc } from '../../utils/content';
+
+const videos = sortByDateDesc(await getCollection('videos'));
+---
+
+<BaseLayout title="视频" description="个人制作的短视频、技术演示与影像拆解。">
+  <section class="band-stone videos-section">
+    <div class="container">
+      <div class="videos-head">
+        <h1 class="page-h1">视频</h1>
+        <p class="videos-desc text-muted">
+          短视频切片、系统拆解与产品演示。支持本地 MP4、国内对象存储直链、Bilibili 嵌入及外部平台跳转。
+        </p>
+      </div>
+
+      <div class="videos-grid">
+        {
+          videos.map((video) => (
+            <article class="video-card">
+              <a href={`/videos/${video.id}/`} class="video-poster-link">
+                <div class:list={['video-poster-frame', video.data.aspect === '9:16' ? 'is-vertical' : 'is-wide']}>
+                  <img src={video.data.poster} alt={video.data.title} loading="lazy" />
+                </div>
+              </a>
+              <p class="meta-line video-meta">
+                {video.data.aspect} · {video.data.duration} · {formatDate(video.data.publishedAt)}
+              </p>
+              <h2 class="video-title">
+                <a href={`/videos/${video.id}/`}>{video.data.title}</a>
+              </h2>
+              <p class="text-muted video-summary">{video.data.summary}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .videos-section {
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+    border-top: 0;
+  }
+
+  .videos-head {
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .videos-desc {
+    margin-top: 0.75rem;
+    max-width: 58ch;
+  }
+
+  .videos-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem 2.5rem;
+    padding-top: 2.5rem;
+  }
+
+  .video-poster-link {
+    display: block;
+    background-color: var(--bg-ink);
+    border: 1px solid var(--border-strong);
+  }
+
+  .video-poster-frame {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .video-poster-frame.is-wide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .video-poster-frame.is-vertical img {
+    height: 100%;
+    width: auto;
+    object-fit: contain;
+  }
+
+  .video-meta {
+    margin-top: 1rem;
+  }
+
+  .video-title {
+    margin-top: 0.35rem;
+  }
+
+  .video-title a:hover {
+    color: var(--accent);
+  }
+
+  .video-summary {
+    margin-top: 0.5rem;
+    max-width: 52ch;
+  }
+
+  @media (max-width: 767px) {
+    .videos-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

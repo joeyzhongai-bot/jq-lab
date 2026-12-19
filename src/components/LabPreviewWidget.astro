@@ -1,0 +1,219 @@
+---
+interface Props {
+  targetHref?: string;
+}
+
+const { targetHref = '/lab/signal-field/' } = Astro.props;
+---
+
+<div class="lab-widget" data-lab-widget>
+  <div class="lab-widget-head">
+    <div class="segmented" role="group" aria-label="信号场模式切换">
+      <button type="button" data-mode="wave" aria-pressed="true" class="is-active">行波</button>
+      <button type="button" data-mode="interference" aria-pressed="false">干涉</button>
+      <button type="button" data-mode="matrix" aria-pressed="false">极简点阵</button>
+    </div>
+    <span class="meta-line">移动指针扰动场线</span>
+  </div>
+
+  <div class="lab-canvas-frame">
+    <canvas data-lab-canvas aria-label="交互式信号场实验画布"></canvas>
+  </div>
+
+  <div class="lab-widget-foot">
+    <p class="meta-line">原生 Canvas 实时演算，零外部脚本依赖。</p>
+    <a href={targetHref} class="btn-primary">进入完整实验</a>
+  </div>
+</div>
+
+<style>
+  .lab-widget {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .lab-widget-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .lab-canvas-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background-color: #0B0D0F;
+    border: 1px solid var(--border-dark-strong);
+    overflow: hidden;
+  }
+
+  .lab-canvas-frame canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+  }
+
+  .lab-widget-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+</style>
+
+<script>
+  const widget = document.querySelector<HTMLElement>('[data-lab-widget]');
+  const canvas = widget?.querySelector<HTMLCanvasElement>('[data-lab-canvas]');
+  const buttons = widget?.querySelectorAll<HTMLButtonElement>('[data-mode]');
+
+  if (widget && canvas && buttons) {
+    const ctx = canvas.getContext('2d');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let mode: 'wave' | 'interference' | 'matrix' = 'wave';
+    let pointerX = 0.5;
+    let pointerY = 0.5;
+    let phase = 0;
+    let rafId = 0;
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      if (ctx) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+    };
+
+    const draw = () => {
+      if (!ctx) return;
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (w === 0 || h === 0) return;
+
+      ctx.fillStyle = '#0B0D0F';
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle architectural baseline grid
+      ctx.strokeStyle = 'rgba(244, 245, 246, 0.06)';
+      ctx.lineWidth = 1;
+      const step = 40;
+      for (let x = step; x < w; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = step; y < h; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+
+      const px = pointerX * w;
+      const py = pointerY * h;
+
+      if (mode === 'wave') {
+        const rows = 14;
+        for (let r = 0; r < rows; r++) {
+          const baseY = ((r + 1) / (rows + 1)) * h;
+          const isAccent = r === Math.floor(rows * 0.55);
+          ctx.strokeStyle = isAccent ? '#E25845' : 'rgba(244, 245, 246, 0.42)';
+          ctx.lineWidth = isAccent ? 1.6 : 1;
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += 6) {
+            const dx = x - px;
+            const dy = baseY - py;
+            const dist = Math.hypot(dx, dy);
+            const pull = Math.exp(-dist / 160) * 26;
+            const y =
+              baseY +
+              Math.sin(x * 0.022 + phase + r * 0.45) * 10 +
+              Math.cos(dist * 0.04 - phase * 1.4) * pull;
+            if (x === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+      } else if (mode === 'interference') {
+        const rings = 12;
+        for (let i = 1; i <= rings; i++) {
+          const radius = (i * 22 + phase * 14) % (Math.max(w, h) * 0.72);
+          ctx.strokeStyle =
+            i % 4 === 0 ? 'rgba(226, 88, 69, 0.75)' : 'rgba(244, 245, 246, 0.28)';
+          ctx.lineWidth = i % 4 === 0 ? 1.5 : 1;
+          ctx.beginPath();
+          ctx.arc(px, py, Math.max(4, radius), 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(w - px * 0.5, h - py * 0.5, Math.max(4, radius * 0.72), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      } else {
+        const cols = 22;
+        const rows = 13;
+        for (let c = 1; c < cols; c++) {
+          for (let r = 1; r < rows; r++) {
+            const x = (c / cols) * w;
+            const y = (r / rows) * h;
+            const dist = Math.hypot(x - px, y - py);
+            const wave = Math.sin(dist * 0.045 - phase * 1.6);
+            const radius = Math.max(1.2, 2.6 + wave * 1.9);
+            ctx.fillStyle =
+              dist < 90 ? '#E25845' : `rgba(244, 245, 246, ${0.28 + (wave + 1) * 0.28})`;
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      if (!reducedMotion) {
+        phase += 0.025;
+        rafId = requestAnimationFrame(draw);
+      }
+    };
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextMode = btn.dataset.mode as 'wave' | 'interference' | 'matrix';
+        if (!nextMode) return;
+        mode = nextMode;
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', String(active));
+          b.classList.toggle('is-active', active);
+        });
+        if (reducedMotion) draw();
+      });
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      pointerX = (e.clientX - rect.left) / Math.max(1, rect.width);
+      pointerY = (e.clientY - rect.top) / Math.max(1, rect.height);
+      if (reducedMotion) draw();
+    });
+
+    const ro = new ResizeObserver(() => {
+      resize();
+      if (reducedMotion) draw();
+    });
+    ro.observe(canvas);
+
+    resize();
+    draw();
+
+    window.addEventListener('pagehide', () => {
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+    });
+  }
+</script>

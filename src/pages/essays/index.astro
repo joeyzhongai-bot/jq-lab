@@ -1,0 +1,82 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, sortByDateDesc } from '../../utils/content';
+
+const essays = sortByDateDesc(await getCollection('essays'));
+---
+
+<BaseLayout title="文章" description="长篇思考、深度拆解与系统性记录。">
+  <section class="band-light archive-section">
+    <div class="container">
+      <div class="archive-head">
+        <h1 class="page-h1">文章</h1>
+        <p class="archive-desc text-muted">
+          长篇思考、项目复盘与技术方法拆解。
+        </p>
+      </div>
+
+      <ul class="ledger">
+        {
+          essays.map((essay) => (
+            <li class="ledger-item">
+              <a href={`/essays/${essay.id}/`} class="ledger-link archive-row">
+                <div class="archive-date meta-line">
+                  {formatDate(essay.data.publishedAt)}
+                </div>
+                <div class="archive-body">
+                  <p class="meta-line">
+                    {essay.data.topic}
+                    {essay.data.readingMinutes ? ` · 约 ${essay.data.readingMinutes} 分钟` : ''}
+                  </p>
+                  <h2 class="ledger-title archive-title">{essay.data.title}</h2>
+                  <p class="text-muted archive-summary">{essay.data.summary}</p>
+                </div>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .archive-section {
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .archive-head {
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .archive-desc {
+    margin-top: 0.75rem;
+    max-width: 55ch;
+  }
+
+  .archive-row {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 1.5rem;
+    align-items: baseline;
+    padding-block: 1.6rem;
+  }
+
+  .archive-title {
+    margin-top: 0.3rem;
+  }
+
+  .archive-summary {
+    margin-top: 0.5rem;
+    max-width: 62ch;
+  }
+
+  @media (max-width: 767px) {
+    .archive-row {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+    }
+  }
+</style>

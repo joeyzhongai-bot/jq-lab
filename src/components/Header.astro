@@ -1,0 +1,221 @@
+---
+import { siteConfig } from '../site.config';
+
+interface Props {
+  dark?: boolean;
+}
+
+const { dark = false } = Astro.props;
+const currentPath = Astro.url.pathname;
+
+function isActive(href: string): boolean {
+  if (href === '/') return currentPath === '/';
+  return currentPath.startsWith(href);
+}
+---
+
+<header class:list={['site-header', { 'is-dark': dark }]} data-site-header>
+  <div class="container header-inner">
+    <a href="/" class="brand-wordmark" aria-label={siteConfig.brandName}>
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>{siteConfig.brandName}</span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="主导航">
+      {
+        siteConfig.nav.map((item) => (
+          <a
+            href={item.href}
+            class:list={['nav-link', { 'is-active': isActive(item.href) }]}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <button
+      type="button"
+      class="mobile-toggle"
+      aria-label="打开菜单"
+      aria-expanded="false"
+      aria-controls="mobile-nav-panel"
+      data-mobile-toggle
+    >
+      菜单
+    </button>
+  </div>
+
+  <div id="mobile-nav-panel" class="mobile-panel" hidden data-mobile-panel>
+    <nav class="container mobile-nav" aria-label="移动端导航">
+      {
+        siteConfig.nav.map((item) => (
+          <a
+            href={item.href}
+            class:list={['mobile-link', { 'is-active': isActive(item.href) }]}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: var(--header-height);
+    background-color: rgba(248, 249, 250, 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+  }
+
+  .site-header.is-dark {
+    background-color: rgba(17, 19, 21, 0.92);
+    color: var(--ink-on-dark);
+    border-bottom-color: var(--border-dark);
+  }
+
+  .header-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
+  .brand-wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .brand-mark {
+    width: 0.55rem;
+    height: 0.55rem;
+    background-color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .desktop-nav {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+  }
+
+  .nav-link {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    padding-block: 0.25rem;
+    border-bottom: 1px solid transparent;
+    transition: color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+  }
+
+  .site-header.is-dark .nav-link {
+    color: var(--ink-muted-on-dark);
+  }
+
+  .nav-link:hover,
+  .nav-link.is-active {
+    color: var(--ink);
+    border-bottom-color: var(--accent);
+  }
+
+  .site-header.is-dark .nav-link:hover,
+  .site-header.is-dark .nav-link.is-active {
+    color: var(--ink-on-dark);
+  }
+
+  .mobile-toggle {
+    display: none;
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    padding: 0.35rem 0.75rem;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .site-header.is-dark .mobile-toggle {
+    border-color: var(--border-dark-strong);
+    color: var(--ink-on-dark);
+  }
+
+  .mobile-panel {
+    position: absolute;
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    background-color: var(--bg);
+    border-bottom: 1px solid var(--border-strong);
+    padding-block: 0.75rem 1.25rem;
+  }
+
+  .site-header.is-dark .mobile-panel {
+    background-color: var(--bg-ink);
+    border-bottom-color: var(--border-dark-strong);
+  }
+
+  .mobile-nav {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mobile-link {
+    padding-block: 0.75rem;
+    font-size: var(--text-body);
+    font-weight: 500;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .site-header.is-dark .mobile-link {
+    border-bottom-color: var(--border-dark);
+  }
+
+  .mobile-link:last-child {
+    border-bottom: 0;
+  }
+
+  .mobile-link.is-active {
+    color: var(--accent);
+  }
+
+  @media (max-width: 767px) {
+    .desktop-nav {
+      display: none;
+    }
+
+    .mobile-toggle {
+      display: inline-flex;
+      align-items: center;
+    }
+  }
+</style>
+
+<script>
+  const toggleBtn = document.querySelector<HTMLButtonElement>('[data-mobile-toggle]');
+  const panel = document.querySelector<HTMLElement>('[data-mobile-panel]');
+
+  if (toggleBtn && panel) {
+    toggleBtn.addEventListener('click', () => {
+      const isOpen = toggleBtn.getAttribute('aria-expanded') === 'true';
+      toggleBtn.setAttribute('aria-expanded', String(!isOpen));
+      toggleBtn.textContent = isOpen ? '菜单' : '关闭';
+      panel.hidden = isOpen;
+    });
+  }
+</script>

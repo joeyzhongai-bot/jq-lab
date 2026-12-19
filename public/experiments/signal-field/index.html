@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>信号场与等高线实验 · JOEY LAB</title>
+    <style>
+      :root {
+        --bg: #0b0d0f;
+        --panel: #14171b;
+        --ink: #f4f5f6;
+        --muted: #98a0aa;
+        --accent: #e25845;
+        --border: rgba(244, 245, 246, 0.16);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+        display: grid;
+        grid-template-rows: auto 1fr;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.9rem 1.5rem;
+        padding: 0.85rem 1.25rem;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+        font-size: 14px;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem 1.5rem;
+      }
+
+      .segmented {
+        display: inline-flex;
+        border: 1px solid rgba(244, 245, 246, 0.28);
+      }
+
+      .segmented button {
+        appearance: none;
+        background: transparent;
+        border: 0;
+        border-right: 1px solid var(--border);
+        color: var(--muted);
+        padding: 0.35rem 0.8rem;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      .segmented button:last-child {
+        border-right: 0;
+      }
+
+      .segmented button.is-active {
+        background: var(--ink);
+        color: var(--bg);
+      }
+
+      label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--muted);
+      }
+
+      input[type='range'] {
+        accent-color: var(--accent);
+        width: 96px;
+      }
+
+      .action-btn {
+        appearance: none;
+        background: var(--accent);
+        color: #fff;
+        border: 0;
+        padding: 0.45rem 0.95rem;
+        font: inherit;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .action-btn:hover {
+        background: #c83e2b;
+      }
+
+      .stage {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        min-height: 360px;
+      }
+
+      canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+        cursor: crosshair;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <div class="controls">
+        <div class="segmented" role="group" aria-label="渲染模式">
+          <button type="button" data-preset="contour" class="is-active">等高波形</button>
+          <button type="button" data-preset="vector">矢量流场</button>
+          <button type="button" data-preset="lattice">双频点阵</button>
+        </div>
+
+        <label>
+          <span>密度</span>
+          <input type="range" min="12" max="42" value="24" id="density-input" />
+        </label>
+
+        <label>
+          <span>流速</span>
+          <input type="range" min="0" max="30" value="12" id="speed-input" />
+        </label>
+      </div>
+
+      <button type="button" class="action-btn" id="export-btn">导出 PNG</button>
+    </div>
+
+    <div class="stage">
+      <canvas id="field"></canvas>
+    </div>
+
+    <script>
+      const canvas = document.getElementById('field');
+      const ctx = canvas.getContext('2d');
+      const densityInput = document.getElementById('density-input');
+      const speedInput = document.getElementById('speed-input');
+      const exportBtn = document.getElementById('export-btn');
+      const presetBtns = document.querySelectorAll('[data-preset]');
+
+      let preset = 'contour';
+      let pointer = { x: 0.5, y: 0.5 };
+      let time = 0;
+
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function render() {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (!w || !h) return;
+
+        const density = Number(densityInput.value);
+        const speed = Number(speedInput.value) * 0.0025;
+        const px = pointer.x * w;
+        const py = pointer.y * h;
+
+        ctx.fillStyle = '#0b0d0f';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.strokeStyle = 'rgba(244, 245, 246, 0.05)';
+        ctx.lineWidth = 1;
+        for (let x = 48; x < w; x += 48) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, h);
+          ctx.stroke();
+        }
+        for (let y = 48; y < h; y += 48) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+
+        if (preset === 'contour') {
+          for (let i = 1; i <= density; i++) {
+            const baseY = (i / (density + 1)) * h;
+            const highlight = i === Math.floor(density * 0.5);
+            ctx.strokeStyle = highlight ? '#e25845' : 'rgba(244, 245, 246, 0.42)';
+            ctx.lineWidth = highlight ? 1.8 : 1;
+            ctx.beginPath();
+            for (let x = 0; x <= w; x += 5) {
+              const dist = Math.hypot(x - px, baseY - py);
+              const amp = Math.exp(-dist / 180) * 38;
+              const y =
+                baseY +
+                Math.sin(x * 0.018 + time + i * 0.35) * 12 +
+                Math.cos(dist * 0.035 - time * 1.6) * amp;
+              if (x === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+        } else if (preset === 'vector') {
+          const cols = Math.round(density * 1.15);
+          const rows = Math.max(8, Math.round(density * 0.65));
+          for (let c = 1; c < cols; c++) {
+            for (let r = 1; r < rows; r++) {
+              const x = (c / cols) * w;
+              const y = (r / rows) * h;
+              const dx = x - px;
+              const dy = y - py;
+              const dist = Math.hypot(dx, dy);
+              const angle = Math.atan2(dy, dx) + Math.sin(dist * 0.015 - time) * 0.9;
+              const len = 10 + Math.exp(-dist / 220) * 14;
+              ctx.strokeStyle = dist < 130 ? '#e25845' : 'rgba(244, 245, 246, 0.46)';
+              ctx.lineWidth = dist < 130 ? 1.6 : 1;
+              ctx.beginPath();
+              ctx.moveTo(x, y);
+              ctx.lineTo(x + Math.cos(angle) * len, y + Math.sin(angle) * len);
+              ctx.stroke();
+            }
+          }
+        } else {
+          const cols = density + 4;
+          const rows = Math.max(8, Math.round(density * 0.65));
+          for (let c = 1; c < cols; c++) {
+            for (let r = 1; r < rows; r++) {
+              const x = (c / cols) * w;
+              const y = (r / rows) * h;
+              const d1 = Math.hypot(x - px, y - py);
+              const d2 = Math.hypot(x - (w - px), y - (h - py));
+              const v = Math.sin(d1 * 0.04 - time * 1.5) + Math.cos(d2 * 0.04 - time);
+              const radius = Math.max(1.2, 2.8 + v * 1.8);
+              ctx.fillStyle = v > 1.05 ? '#e25845' : 'rgba(244, 245, 246, 0.55)';
+              ctx.beginPath();
+              ctx.arc(x, y, radius, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        time += speed;
+        requestAnimationFrame(render);
+      }
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          preset = btn.dataset.preset;
+          presetBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        });
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        pointer.x = (e.clientX - rect.left) / Math.max(1, rect.width);
+        pointer.y = (e.clientY - rect.top) / Math.max(1, rect.height);
+      });
+
+      exportBtn.addEventListener('click', () => {
+        const link = document.createElement('a');
+        link.download = `signal-field-${preset}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      });
+
+      window.addEventListener('resize', resize);
+      resize();
+      render();
+    </script>
+  </body>
+</html>

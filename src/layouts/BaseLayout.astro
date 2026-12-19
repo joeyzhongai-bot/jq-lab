@@ -1,0 +1,49 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/source-serif-4';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { siteConfig } from '../site.config';
+
+interface Props {
+  title?: string;
+  description?: string;
+  darkHeader?: boolean;
+}
+
+const {
+  title,
+  description = siteConfig.description,
+  darkHeader = false,
+} = Astro.props;
+
+const pageTitle = title ? `${title} · ${siteConfig.brandName}` : `${siteConfig.brandName} · ${siteConfig.brandSub}`;
+const canonicalUrl = new URL(Astro.url.pathname, siteConfig.siteUrl).toString();
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${siteConfig.brandName} RSS`}
+      href="/rss.xml"
+    />
+  </head>
+  <body>
+    <Header dark={darkHeader} />
+    <main>
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

@@ -1,0 +1,441 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LabPreviewWidget from '../components/LabPreviewWidget.astro';
+import { siteConfig } from '../site.config';
+import { formatDate, sortByDateDesc } from '../utils/content';
+
+const essays = sortByDateDesc(await getCollection('essays'));
+const notes = sortByDateDesc(await getCollection('notes'));
+const videos = sortByDateDesc(await getCollection('videos'));
+const labs = sortByDateDesc(await getCollection('lab'));
+
+const leadEssay = essays.find((e) => e.data.featured) ?? essays[0];
+
+type DispatchItem = {
+  channel: string;
+  title: string;
+  summary: string;
+  href: string;
+  date: Date;
+};
+
+const allDispatches: DispatchItem[] = [
+  ...essays
+    .filter((item) => !leadEssay || item.id !== leadEssay.id)
+    .map((item) => ({
+      channel: '文章',
+      title: item.data.title,
+      summary: item.data.summary,
+      href: `/essays/${item.id}/`,
+      date: item.data.publishedAt,
+    })),
+  ...notes.map((item) => ({
+    channel: '笔记',
+    title: item.data.title,
+    summary: item.data.summary,
+    href: `/notes/${item.id}/`,
+    date: item.data.publishedAt,
+  })),
+  ...labs.map((item) => ({
+    channel: '实验',
+    title: item.data.title,
+    summary: item.data.summary,
+    href: `/lab/${item.id}/`,
+    date: item.data.publishedAt,
+  })),
+  ...videos.map((item) => ({
+    channel: '视频',
+    title: item.data.title,
+    summary: item.data.summary,
+    href: `/videos/${item.id}/`,
+    date: item.data.publishedAt,
+  })),
+]
+  .sort((a, b) => b.date.getTime() - a.date.getTime())
+  .slice(0, 4);
+
+const featuredLabTarget = labs[0] ? `/lab/${labs[0].id}/` : '/lab/';
+---
+
+<BaseLayout>
+  <!-- Opening Editorial Masthead + Front-Page Lead Grid -->
+  <section class="band-light front-page">
+    <div class="container">
+      <div class="masthead">
+        <h1 class="display-h1">{siteConfig.brandName}</h1>
+        <p class="masthead-lead text-muted">{siteConfig.tagline}</p>
+      </div>
+
+      <div class="lead-grid">
+        {
+          leadEssay && (
+            <article class="lead-feature">
+              <a href={`/essays/${leadEssay.id}/`} class="lead-media-link">
+                <img
+                  src={leadEssay.data.cover ?? '/posters/essay-studio.svg'}
+                  alt={leadEssay.data.title}
+                  width="960"
+                  height="540"
+                  class="lead-cover"
+                />
+              </a>
+              <p class="meta-line lead-meta">
+                文章 · {leadEssay.data.topic} · {formatDate(leadEssay.data.publishedAt)}
+              </p>
+              <h2 class="lead-title">
+                <a href={`/essays/${leadEssay.id}/`}>{leadEssay.data.title}</a>
+              </h2>
+              <p class="lead-summary text-muted">{leadEssay.data.summary}</p>
+              <div class="lead-action">
+                <a href={`/essays/${leadEssay.id}/`} class="btn-primary">阅读全文</a>
+              </div>
+            </article>
+          )
+        }
+
+        <div class="dispatch-col">
+          <div class="dispatch-head">
+            <h2>近期更新</h2>
+          </div>
+          <ul class="ledger">
+            {
+              allDispatches.map((item) => (
+                <li class="ledger-item">
+                  <a href={item.href} class="ledger-link">
+                    <p class="meta-line">
+                      {item.channel} · {formatDate(item.date)}
+                    </p>
+                    <h3 class="ledger-title dispatch-title">{item.title}</h3>
+                    <p class="text-muted dispatch-summary">{item.summary}</p>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Full-bleed Dark Ink Lab Stage -->
+  <section class="band-dark">
+    <div class="container">
+      <div class="section-head">
+        <h2>互动实验</h2>
+        <a href="/lab/" class="section-link">查看全部实验 →</a>
+      </div>
+
+      <div class="lab-stage-grid">
+        <div class="lab-widget-col">
+          <LabPreviewWidget targetHref={featuredLabTarget} />
+        </div>
+
+        <div class="lab-index-col">
+          <ul class="ledger">
+            {
+              labs.slice(0, 4).map((item) => (
+                <li class="ledger-item">
+                  <a href={`/lab/${item.id}/`} class="ledger-link">
+                    <p class="meta-line">
+                      {item.data.kind} · {formatDate(item.data.publishedAt)}
+                    </p>
+                    <h3 class="ledger-title lab-item-title">{item.data.title}</h3>
+                    <p class="text-muted lab-item-summary">{item.data.summary}</p>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Asymmetric Essays & Notes Spread -->
+  <section class="band-light">
+    <div class="container">
+      <div class="spread-grid">
+        <div class="spread-essays">
+          <div class="section-head">
+            <h2>长文与思考</h2>
+            <a href="/essays/" class="section-link">全部文章 →</a>
+          </div>
+          <ul class="ledger">
+            {
+              essays.slice(0, 4).map((essay) => (
+                <li class="ledger-item">
+                  <a href={`/essays/${essay.id}/`} class="ledger-link essay-row">
+                    <div class="essay-row-main">
+                      <p class="meta-line">
+                        {essay.data.topic} · {formatDate(essay.data.publishedAt)}
+                        {essay.data.readingMinutes ? ` · ${essay.data.readingMinutes} 分钟` : ''}
+                      </p>
+                      <h3 class="ledger-title essay-row-title">{essay.data.title}</h3>
+                      <p class="text-muted">{essay.data.summary}</p>
+                    </div>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <aside class="spread-notes">
+          <div class="section-head">
+            <h2>田野笔记</h2>
+            <a href="/notes/" class="section-link">全部笔记 →</a>
+          </div>
+          <ul class="ledger">
+            {
+              notes.slice(0, 5).map((note) => (
+                <li class="ledger-item">
+                  <a href={`/notes/${note.id}/`} class="ledger-link">
+                    <p class="meta-line">
+                      {note.data.topic} · {formatDate(note.data.publishedAt)}
+                    </p>
+                    <h3 class="ledger-title note-row-title">{note.data.title}</h3>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stone Videos Screening Band -->
+  <section class="band-stone">
+    <div class="container">
+      <div class="section-head">
+        <h2>视频放映室</h2>
+        <a href="/videos/" class="section-link">全部视频 →</a>
+      </div>
+
+      <div class="video-grid">
+        {
+          videos.slice(0, 3).map((video) => (
+            <article class="video-entry">
+              <a href={`/videos/${video.id}/`} class="video-poster-link">
+                <div class:list={['video-poster-frame', video.data.aspect === '9:16' ? 'is-vertical' : 'is-wide']}>
+                  <img
+                    src={video.data.poster}
+                    alt={video.data.title}
+                    loading="lazy"
+                  />
+                </div>
+              </a>
+              <p class="meta-line video-meta">
+                {video.data.aspect} · {video.data.duration} · {formatDate(video.data.publishedAt)}
+              </p>
+              <h3 class="video-title">
+                <a href={`/videos/${video.id}/`}>{video.data.title}</a>
+              </h3>
+              <p class="text-muted video-summary">{video.data.summary}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .front-page {
+    padding-top: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .masthead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem 2.5rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .masthead-lead {
+    max-width: 44ch;
+  }
+
+  .lead-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .lead-feature {
+    padding: 1.5rem 2.5rem 2rem 0;
+    border-right: 1px solid var(--border);
+  }
+
+  .lead-media-link {
+    display: block;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    background-color: var(--bg-subtle);
+  }
+
+  .lead-cover {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 360px;
+    object-fit: cover;
+    transition: transform 240ms var(--ease-out);
+  }
+
+  .lead-media-link:hover .lead-cover {
+    transform: scale(1.015);
+  }
+
+  .lead-meta {
+    margin-top: 1.25rem;
+  }
+
+  .lead-title {
+    margin-top: 0.45rem;
+  }
+
+  .lead-title a:hover {
+    color: var(--accent);
+  }
+
+  .lead-summary {
+    margin-top: 0.7rem;
+    max-width: 58ch;
+  }
+
+  .lead-action {
+    margin-top: 1.35rem;
+  }
+
+  .dispatch-col {
+    padding: 2rem 0 2rem 2.5rem;
+  }
+
+  .dispatch-head {
+    padding-bottom: 1rem;
+  }
+
+  .dispatch-title {
+    margin-top: 0.35rem;
+  }
+
+  .dispatch-summary {
+    margin-top: 0.35rem;
+    font-size: var(--text-sm);
+    line-height: 1.55;
+  }
+
+  .lab-stage-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+
+  .lab-item-title {
+    margin-top: 0.35rem;
+  }
+
+  .lab-item-summary {
+    margin-top: 0.35rem;
+    font-size: var(--text-sm);
+    line-height: 1.55;
+  }
+
+  .spread-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 3.5rem;
+    align-items: start;
+  }
+
+  .essay-row-title,
+  .note-row-title {
+    margin-top: 0.35rem;
+  }
+
+  .essay-row-main p + h3 + p {
+    margin-top: 0.45rem;
+    max-width: 56ch;
+  }
+
+  .video-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.25rem;
+    align-items: start;
+  }
+
+  .video-poster-link {
+    display: block;
+    background-color: var(--bg-ink);
+    border: 1px solid var(--border);
+  }
+
+  .video-poster-frame {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .video-poster-frame.is-wide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .video-poster-frame.is-vertical img {
+    height: 100%;
+    width: auto;
+    object-fit: contain;
+  }
+
+  .video-meta {
+    margin-top: 0.9rem;
+  }
+
+  .video-title {
+    margin-top: 0.35rem;
+  }
+
+  .video-title a:hover {
+    color: var(--accent);
+  }
+
+  .video-summary {
+    margin-top: 0.4rem;
+    font-size: var(--text-sm);
+    line-height: 1.55;
+  }
+
+  @media (max-width: 960px) {
+    .lead-grid,
+    .lab-stage-grid,
+    .spread-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .lead-feature {
+      padding: 1.75rem 0 2rem 0;
+      border-right: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dispatch-col {
+      padding: 1.75rem 0 1rem 0;
+    }
+
+    .video-grid {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+  }
+</style>

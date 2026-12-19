@@ -1,0 +1,176 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../site.config';
+---
+
+<BaseLayout title="关于" description={`关于 ${siteConfig.brandName} 与联系方式。`}>
+  <section class="band-light about-page">
+    <div class="container">
+      <header class="about-head">
+        <h1 class="page-h1">关于 {siteConfig.brandName}</h1>
+        <p class="about-lead text-muted">
+          这是一个长期更新的个人数字工坊，用来存放值得反复翻看的文字、实验性小工具与影像创作。
+        </p>
+      </header>
+
+      <div class="about-grid">
+        <div class="prose">
+          <h2>为什么要建一个独立工坊</h2>
+          <p>
+            社交平台适合分发和偶遇，但不适合结构化沉淀。一个独立域名加上可控的静态工程，让文章、短笔记、视频成片和可以亲手拖拽的小工具放进同一个秩序里。
+          </p>
+          <p>
+            所有内容都在本地完成编辑与归档，构建后直接部署到中国大陆服务器，不依赖境外字体或脚本节点，保证任何时刻都能秒开。
+          </p>
+
+          <h2>四个内容频道</h2>
+          <ul>
+            <li>文章：完整的主题思考、项目复盘与技术方法拆解。</li>
+            <li>笔记：读书摘录、操作清单与尚未展开的阶段性观察。</li>
+            <li>视频：影像作品、产品演示以及配套的文字备忘。</li>
+            <li>互动实验：可直接运行的独立网页、生成艺术或小型效率工具。</li>
+          </ul>
+        </div>
+
+        <aside class="about-aside">
+          <div class="contact-block">
+            <h2>联系与订阅</h2>
+            <p class="text-muted contact-note">
+              有想法交流或项目协作，欢迎直接发邮件或加微信联系。
+            </p>
+
+            <dl class="contact-list">
+              <div class="contact-row">
+                <dt class="meta-line">电子邮箱</dt>
+                <dd class="contact-value">
+                  <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
+                  <button
+                    type="button"
+                    class="btn-subtle copy-btn"
+                    data-copy-value={siteConfig.email}
+                  >
+                    复制
+                  </button>
+                </dd>
+              </div>
+
+              <div class="contact-row">
+                <dt class="meta-line">微信号</dt>
+                <dd class="contact-value">
+                  <span>{siteConfig.wechatId}</span>
+                  <button
+                    type="button"
+                    class="btn-subtle copy-btn"
+                    data-copy-value={siteConfig.wechatId}
+                  >
+                    复制
+                  </button>
+                </dd>
+              </div>
+
+              <div class="contact-row">
+                <dt class="meta-line">全站订阅</dt>
+                <dd>
+                  <a href="/rss.xml" class="rss-link">RSS 2.0 Feed</a>
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .about-page {
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .about-head {
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border-strong);
+    max-width: 72ch;
+  }
+
+  .about-lead {
+    margin-top: 0.85rem;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 65ch) 1fr;
+    gap: 4rem;
+    padding-top: 2.5rem;
+    align-items: start;
+  }
+
+  .contact-block {
+    border-top: 2px solid var(--ink);
+    padding-top: 1.5rem;
+  }
+
+  .contact-note {
+    margin-top: 0.65rem;
+    font-size: var(--text-sm);
+  }
+
+  .contact-list {
+    margin: 1.75rem 0 0;
+  }
+
+  .contact-row {
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .contact-row dd {
+    margin: 0.35rem 0 0;
+  }
+
+  .contact-value {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .copy-btn {
+    padding: 0.25rem 0.65rem;
+    font-size: var(--text-sm);
+  }
+
+  .rss-link {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 900px) {
+    .about-grid {
+      grid-template-columns: 1fr;
+      gap: 3rem;
+    }
+  }
+</style>
+
+<script>
+  const copyButtons = document.querySelectorAll<HTMLButtonElement>('[data-copy-value]');
+
+  copyButtons.forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const value = btn.dataset.copyValue;
+      if (!value) return;
+      try {
+        await navigator.clipboard.writeText(value);
+        const original = btn.textContent;
+        btn.textContent = '已复制';
+        setTimeout(() => {
+          btn.textContent = original;
+        }, 1600);
+      } catch {
+        // Clipboard permission denied fallback
+      }
+    });
+  });
+</script>

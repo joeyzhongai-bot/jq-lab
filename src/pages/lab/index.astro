@@ -1,0 +1,80 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, sortByDateDesc } from '../../utils/content';
+
+const labs = sortByDateDesc(await getCollection('lab'));
+---
+
+<BaseLayout title="互动实验" description="独立 HTML 小工具、Canvas 图形演算与可交互网页实验。" darkHeader={true}>
+  <section class="band-dark lab-archive">
+    <div class="container">
+      <div class="lab-head">
+        <h1 class="page-h1">互动实验</h1>
+        <p class="lab-desc text-muted">
+          每个实验都以独立 HTML 沙盒运行，不依赖外部构建包。把生成好的单文件网页放进实验目录，即可在站内直接演示。
+        </p>
+      </div>
+
+      <ul class="ledger">
+        {
+          labs.map((item) => (
+            <li class="ledger-item">
+              <a href={`/lab/${item.id}/`} class="ledger-link lab-row">
+                <div class="meta-line">{formatDate(item.data.publishedAt)}</div>
+                <div>
+                  <p class="meta-line">
+                    {item.data.kind}
+                    {item.data.status ? ` · ${item.data.status}` : ''}
+                  </p>
+                  <h2 class="ledger-title lab-row-title">{item.data.title}</h2>
+                  <p class="text-muted lab-row-summary">{item.data.summary}</p>
+                </div>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .lab-archive {
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .lab-head {
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border-dark-strong);
+  }
+
+  .lab-desc {
+    margin-top: 0.75rem;
+    max-width: 58ch;
+  }
+
+  .lab-row {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 1.5rem;
+    align-items: baseline;
+    padding-block: 1.6rem;
+  }
+
+  .lab-row-title {
+    margin-top: 0.3rem;
+  }
+
+  .lab-row-summary {
+    margin-top: 0.45rem;
+    max-width: 60ch;
+  }
+
+  @media (max-width: 767px) {
+    .lab-row {
+      grid-template-columns: 1fr;
+      gap: 0.45rem;
+    }
+  }
+</style>

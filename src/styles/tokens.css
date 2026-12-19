@@ -1,0 +1,39 @@
+:root {
+  /* Surface & Ink Palette */
+  --bg: #F8F9FA;
+  --bg-subtle: #EFEFF1;
+  --bg-ink: #111315;
+  --bg-ink-elevated: #1A1D21;
+
+  --ink: #111315;
+  --ink-muted: #525760;
+  --ink-on-dark: #F4F5F6;
+  --ink-muted-on-dark: #A0A6B0;
+
+  --accent: #C83E2B;
+  --accent-hover: #A83020;
+  --accent-on-dark: #E25845;
+
+  --border: rgba(17, 19, 21, 0.12);
+  --border-strong: rgba(17, 19, 21, 0.24);
+  --border-dark: rgba(244, 245, 246, 0.14);
+  --border-dark-strong: rgba(244, 245, 246, 0.28);
+
+  /* Strict 2-family typography (bundled locally via @fontsource-variable) */
+  --font-sans: 'Inter Variable', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', sans-serif;
+  --font-serif: 'Source Serif 4 Variable', 'Songti SC', 'STSong', 'Noto Serif CJK SC', Georgia, serif;
+
+  /* Strict 3-size body scale below hero */
+  --text-heading: 1.5rem;
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
+
+  /* Architectural layout rhythm */
+  --container-max: 1240px;
+  --gutter: clamp(1.25rem, 3.5vw, 3rem);
+  --section-pad: clamp(3.5rem, 7vw, 6rem);
+  --header-height: 68px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}

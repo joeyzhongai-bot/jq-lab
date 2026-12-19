@@ -1,0 +1,73 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, sortByDateDesc } from '../../utils/content';
+
+export async function getStaticPaths() {
+  const notes = sortByDateDesc(await getCollection('notes'));
+  return notes.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+
+<BaseLayout title={entry.data.title} description={entry.data.summary}>
+  <article class="band-light note-page">
+    <div class="container">
+      <header class="note-header">
+        <p class="meta-line">
+          <a href="/notes/" class="back-link">笔记</a> · {entry.data.topic} ·{' '}
+          {formatDate(entry.data.publishedAt)}
+        </p>
+        <h1 class="page-h1 note-title">{entry.data.title}</h1>
+        <p class="note-summary text-muted">{entry.data.summary}</p>
+      </header>
+
+      <div class="prose note-body">
+        <Content />
+      </div>
+
+      <div class="note-foot">
+        <a href="/notes/" class="btn-subtle">返回全部笔记</a>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .note-page {
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .note-header {
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border-strong);
+    max-width: 68ch;
+  }
+
+  .back-link:hover {
+    color: var(--accent);
+  }
+
+  .note-title {
+    margin-top: 0.75rem;
+  }
+
+  .note-summary {
+    margin-top: 0.85rem;
+  }
+
+  .note-body {
+    padding-top: 2.25rem;
+  }
+
+  .note-foot {
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+</style>

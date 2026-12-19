@@ -1,0 +1,225 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, sortByDateDesc } from '../../utils/content';
+
+export async function getStaticPaths() {
+  const essays = sortByDateDesc(await getCollection('essays'));
+  return essays.map((entry, idx) => ({
+    params: { slug: entry.id },
+    props: {
+      entry,
+      prev: essays[idx + 1] ?? null,
+      next: essays[idx - 1] ?? null,
+    },
+  }));
+}
+
+const { entry, prev, next } = Astro.props;
+const { Content, headings } = await render(entry);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<BaseLayout title={entry.data.title} description={entry.data.summary}>
+  <article class="band-light article-page">
+    <div class="container">
+      <header class="article-header">
+        <p class="meta-line">
+          <a href="/essays/" class="back-link">文章</a> · {entry.data.topic} ·{' '}
+          {formatDate(entry.data.publishedAt)}
+          {entry.data.readingMinutes ? ` · 约 ${entry.data.readingMinutes} 分钟` : ''}
+        </p>
+        <h1 class="page-h1 article-title">{entry.data.title}</h1>
+        <p class="article-summary text-muted">{entry.data.summary}</p>
+      </header>
+
+      {
+        entry.data.cover && (
+          <div class="article-cover">
+            <img src={entry.data.cover} alt={entry.data.title} />
+          </div>
+        )
+      }
+
+      <div class="article-layout">
+        <div class="prose">
+          <Content />
+        </div>
+
+        {
+          tocHeadings.length > 0 && (
+            <aside class="article-toc" aria-label="目录">
+              <p class="toc-title">目录</p>
+              <ul class="toc-list">
+                {
+                  tocHeadings.map((h) => (
+                    <li class:list={[{ 'is-sub': h.depth === 3 }]}>
+                      <a href={`#${h.slug}`}>{h.text}</a>
+                    </li>
+                  ))
+                }
+              </ul>
+            </aside>
+          )
+        }
+      </div>
+
+      <nav class="article-pager" aria-label="文章导航">
+        <div>
+          {
+            prev && (
+              <a href={`/essays/${prev.id}/`} class="pager-link">
+                <span class="meta-line">上一篇</span>
+                <span class="pager-title">{prev.data.title}</span>
+              </a>
+            )
+          }
+        </div>
+        <div class="pager-right">
+          {
+            next && (
+              <a href={`/essays/${next.id}/`} class="pager-link">
+                <span class="meta-line">下一篇</span>
+                <span class="pager-title">{next.data.title}</span>
+              </a>
+            )
+          }
+        </div>
+      </nav>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .article-page {
+    padding-top: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  .article-header {
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border-strong);
+    max-width: 72ch;
+  }
+
+  .back-link:hover {
+    color: var(--accent);
+  }
+
+  .article-title {
+    margin-top: 0.75rem;
+  }
+
+  .article-summary {
+    margin-top: 1rem;
+    max-width: 60ch;
+  }
+
+  .article-cover {
+    margin-top: 2rem;
+    border: 1px solid var(--border);
+    background-color: var(--bg-subtle);
+  }
+
+  .article-cover img {
+    width: 100%;
+    max-height: 460px;
+    object-fit: cover;
+  }
+
+  .article-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 65ch) 240px;
+    gap: 4rem;
+    align-items: start;
+    padding-top: 2.5rem;
+  }
+
+  .article-toc {
+    position: sticky;
+    top: calc(var(--header-height) + 2rem);
+    border-left: 1px solid var(--border);
+    padding-left: 1.25rem;
+  }
+
+  .toc-title {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+  }
+
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .toc-list a {
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
+    line-height: 1.45;
+    transition: color 150ms var(--ease-out);
+  }
+
+  .toc-list a:hover {
+    color: var(--accent);
+  }
+
+  .toc-list li.is-sub {
+    padding-left: 0.85rem;
+  }
+
+  .article-pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .pager-right {
+    text-align: right;
+  }
+
+  .pager-link {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .pager-title {
+    font-weight: 600;
+    transition: color 150ms var(--ease-out);
+  }
+
+  .pager-link:hover .pager-title {
+    color: var(--accent);
+  }
+
+  @media (max-width: 960px) {
+    .article-layout {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    .article-toc {
+      position: static;
+      order: -1;
+      border-left: 2px solid var(--accent);
+      padding-block: 0.25rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .article-pager {
+      grid-template-columns: 1fr;
+    }
+
+    .pager-right {
+      text-align: left;
+    }
+  }
+</style>
