@@ -1,0 +1,140 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Arrow from '../components/Arrow.astro';
+import ReplyTools from '../components/ReplyTools.astro';
+import { openingQuestion } from '../utils/talk-prompts.mjs';
+import '../styles/lab.css';
+import TalkMark from '../components/TalkMark.astro';
+import LensMark from '../components/LensMark.astro';
+import '../styles/talk.css';
+---
+<BaseLayout title="聊聊你的想法" description="聊聊最近在琢磨的事。回答几个问题，整理出一份可以自己留着、也可以带去讨论的提纲。">
+  <section class="conversation" aria-labelledby="talk-title" data-talk>
+    <div class="session-tools" hidden>
+      <span class="identity"><LensMark /><span id="question-source"></span></span>
+      <span id="progress"></span>
+      <button id="restart" class="quiet" type="button">结束对话</button>
+    </div>
+    <div class="welcome">
+      <div class="mark"><TalkMark /></div>
+      <h1 id="talk-title" tabindex="-1">{openingQuestion}</h1>
+      <p class="lead">讲一件你亲手做过的事，或一个放不下的问题。<br /><span id="intro-mode">聊完，留给自己一份提纲。</span></p>
+    </div>
+    <noscript>请开启 JavaScript 后开始对话。</noscript>
+
+    <details id="history" hidden>
+      <summary>回看介绍和对话</summary>
+      <div id="transcript"></div>
+    </details>
+    <section id="agent" hidden aria-labelledby="pair-title">
+      <h2 id="pair-title" tabindex="-1">让你的 Agent 来聊</h2>
+      <p class="lead">把指令私发给你的 Agent，请它代你回答<span id="pair-mode">问题</span>。你可以随时接手，最后由你决定是否提交。</p>
+      <div id="pair-actions">
+        <button type="button" class="primary" id="copy-agent">复制代聊指令</button>
+        <button type="button" class="outline" id="share-agent" hidden>系统分享</button>
+      </div>
+      <textarea readonly hidden rows="4" id="pair-text" aria-label="手动复制代聊指令"></textarea>
+      <p id="pair-note" role="status"></p>
+      <div class="pair-progress">
+        <div class="pair-line"><strong id="pair-state" role="status"></strong><span id="remaining"></span></div>
+        <p id="latest-question"></p>
+        <details id="pair-log" hidden>
+          <summary>查看代聊记录</summary>
+          <div id="pair-history"></div>
+        </details>
+        <button type="button" class="quiet" id="takeover">取消代聊，自己聊</button>
+      </div>
+      <p class="pair-safety">指令含临时授权，最长 15 分钟。只发给你信任的 Agent。它需要能向本站发送 HTTP 请求。<a href="/connect/agent/" target="_blank" rel="noopener noreferrer">接入说明</a></p>
+      <p id="preview-limit" hidden>本机预览仅支持这台电脑上运行的 Agent。</p>
+    </section>
+    <div class="question" hidden>
+      <p id="question" role="heading" aria-level="2" aria-describedby="question-source progress" tabindex="-1"></p>
+    </div>
+    <form id="compose" autocomplete="off">
+      <div id="pad">
+        <ReplyTools />
+        <textarea id="message" rows="3" aria-label="介绍自己，或粘贴 AI 写的介绍" placeholder="自己写几句，或粘贴你的 AI 写的介绍" required></textarea>
+        <div class="actions">
+          <input type="file" id="attachment" accept=".pdf,.docx,.pptx,.txt,.md" hidden />
+          <button class="quiet" id="attach" type="button" aria-label="上传材料，支持 PDF、PPTX、DOCX、TXT、MD，最大 10 MB">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m20.4 11.1-8.8 8.8a6 6 0 0 1-8.5-8.5l8.8-8.8a4 4 0 1 1 5.7 5.7l-8.8 8.8a2 2 0 1 1-2.8-2.8l8.2-8.2" stroke-linecap="round" /></svg>
+            上传材料
+          </button>
+          <span id="filename" hidden></span>
+          <button id="remove-file" type="button" class="quiet" hidden>移除</button>
+          <span class="counter" aria-live="off" id="counter"></span>
+          <button type="submit" id="send" class="primary" disabled>
+            <span>开始对话</span> <Arrow angle={-45} size={18} />
+          </button>
+        </div>
+      </div>
+      <div class="extras">
+        <span>PDF、PPTX、DOCX、TXT、MD <b>限 10 MB</b></span>
+        <button type="button" id="example" class="quiet">看示例</button>
+        <button type="button" id="pair" class="quiet" hidden>让 Agent 代聊</button>
+      </div>
+      <p id="paste-tip" role="status"></p>
+      <p id="file-tip" hidden></p>
+    </form>
+
+    <div id="review" hidden>
+      <h2 tabindex="-1" id="review-title">这次聊了什么</h2>
+      <p id="draft-hint">提纲摘自你的介绍和回答。你可以直接修改，自己保存，或确认后留给锦秋Lab。</p>
+      <textarea id="brief" aria-label="会面提纲" rows="7" maxlength="3000" spellcheck="false"></textarea>
+      <div class="review-tools">
+        <button class="quiet" type="button" id="copy">复制提纲</button>
+        <button class="quiet" type="button" id="download">下载文本</button>
+        <button class="outline" id="show-share" type="button" aria-expanded="false" aria-controls="share">留给锦秋Lab</button>
+      </div>
+      <form id="share" hidden>
+        <div class="contact">
+          <label>怎么称呼你<input name="name" autocomplete="name" type="text" maxlength="60" required /></label>
+          <label>联系邮箱<input type="email" name="email" autocomplete="email" maxlength="254" required /></label>
+        </div>
+        <label class="consent"><input type="checkbox" name="consent" required /><span>我同意把这份提纲、称呼和邮箱留给锦秋Lab，用于沟通项目。本站保存 <span id="days"></span> 天。</span></label>
+        <button class="primary" type="submit">确认提交</button>
+      </form>
+      <p id="received" role="status" hidden>提纲已交给锦秋Lab，只有主持人能看到。提交提纲不会自动预约会议。</p>
+      <div class="community-next">
+        <h3>想找谁一起试？</h3>
+        <p>选一段，改好再提交。也可以<a href="/community/">自己写一道题</a>。</p>
+        <div class="next-actions">
+          <button class="primary" type="button" id="choose-passage" aria-haspopup="dialog">选一段去提问 <Arrow size={17} /></button>
+          <button class="quiet" type="button" id="choose-meeting" aria-haspopup="dialog" hidden>选一段去报名 <Arrow size={17} /></button>
+        </div>
+      </div>
+      <div class="booking">
+        <h3>和主持人约个时间</h3>
+        <p id="booking-info"></p>
+        <a class="primary" id="booking" target="_blank" rel="noopener noreferrer" hidden>
+          <span></span><Arrow angle={-45} size={18} />
+        </a>
+      </div>
+    </div>
+    <p id="notice" tabindex="-1" role="status" aria-live="polite"></p>
+    <p id="problem" role="alert" tabindex="-1"></p>
+    <button class="quiet" type="button" hidden id="reconnect">重新连接</button>
+    <div class="context">
+      <p id="mode"></p>
+      <details>
+        <summary>谁能看到我的内容？</summary>
+        <p>文件在浏览器里提取文字。点击「开始对话」后，只有输入框里的文字会发给本站处理，不会上传原文件或图片。请不要填写机密或未经授权的信息。</p>
+        <p>本站无法读取你和其他 AI 的聊天记录。复制的提示词只含交流背景、当前问题和写作要求。问题可能引用你的原话，发给自己的 AI 前请先核对。代聊指令另含临时授权，请只发给你信任的 Agent。</p>
+        <p>对话暂存在本站服务器内存中，两小时后过期。刷新当前标签页可以继续聊，没提交的修改请先自行保存。选段提问或报名，只提交你在新表单里确认的内容。报名不公开。选择「结束对话」会清除本次对话，已提交的提纲、问题或报名各自保留。</p>
+        <p>你可以只把提纲留给自己。预约由日历服务处理，本站不会把提纲、邮箱或项目材料附在预约链接里。AI 的提问和整理不代表主持人的投资判断。</p>
+      </details>
+    </div>
+    <dialog aria-labelledby="end-title" id="end-dialog">
+      <h2 id="end-title">结束这次对话？</h2>
+      <p>对话和未保存的提纲将被清除。已经留给锦秋Lab 的提纲不受影响。</p>
+      <div>
+        <button type="button" class="quiet" id="continue">继续聊</button>
+        <button type="button" class="outline" id="end">结束并清除</button>
+      </div>
+    </dialog>
+  </section>
+  <dialog id="carry" class="lab" aria-labelledby="carry-title"></dialog>
+</BaseLayout>
+<script>
+  import '../scripts/talk';
+</script>

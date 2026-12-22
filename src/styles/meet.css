@@ -1,0 +1,35 @@
+.meet-head {display:flex;justify-content:space-between;gap:.7rem;align-items:center}
+.monthly .meet-head>div {min-width:0;flex:1;}
+.monthly .meet-head h1 {text-wrap:balance;}
+.meet-head h1 em {font-style:normal;color:var(--accent)}
+.meet-orbit {width:clamp(110px,29%,176px);flex-shrink:0}
+.meet-info {margin:1.25rem 0;padding:1rem 0;border-block:var(--line)}
+.meet-info h3 {color:var(--accent);margin-bottom:.32rem}
+.meeting-links {margin-top:1rem}
+.monthly .register .lab-form {gap:.9rem;}
+.monthly .register .checks {gap:0;}
+.monthly .register .checks .check {font-size:.89rem;line-height:1.65;}
+@media(max-width:700px) {
+  .monthly.lab.page {padding-top:1.25rem;}
+  .monthly .meet-info {margin:.85rem 0;padding:.7rem 0;}
+  .monthly .meet-info .between {gap:.15rem .65rem;}
+  .monthly .meet-info p,.monthly>.words {font-size:.938rem;line-height:1.72;}
+  .monthly .meet-info h3 {font-size:1rem;margin:0;}
+  .monthly .meet-head .kicker {margin-bottom:.46rem;}
+  .monthly .signup-area {margin-top:.9rem;padding-top:.95rem;}
+  .monthly .register .lab-form {gap:.58rem;}
+  .monthly .register .field {gap:.33rem;}
+  .monthly .register .field textarea {padding:.58rem .8rem;}
+  .monthly .register .check {padding-block:.35rem;}
+  .monthly .register .checks .check {font-size:.86rem;line-height:1.55;}
+}
+.monthly .group-qr {width:min(15rem,98%);height:auto;max-height:23rem;object-fit:contain;display:block;margin:0 auto .85rem}
+.monthly .check {display:block;position:relative;padding-left:1.7rem}
+.monthly .check input {position:absolute;left:0;top:.06rem}
+.monthly .meet-head .kicker {font-size:.835rem}
+@media(max-width:520px) {
+  .monthly .meet-head h1 {font-size:clamp(1.6rem,6.9vw,2.2rem)}
+  .monthly .meet-orbit {width:clamp(74px,24vw,110px)}
+  .monthly .meet-head .kicker {font-size:clamp(.72rem,3.12vw,.86rem);white-space:nowrap}
+}
+@media(max-width:345px){.monthly .meet-orbit{display:none}}

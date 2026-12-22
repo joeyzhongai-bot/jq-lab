@@ -1,0 +1,305 @@
+---
+import Arrow from './Arrow.astro';
+---
+<div class="cold" data-cold>
+  <img src="/posters/jinqiu-cube.webp" fetchpriority="high" width="1536" height="1024" alt="超导磁悬浮示意，一块小磁体悬在结霜的超导圆片上方" />
+  <svg viewBox="0 0 1536 1024" aria-hidden="true" id="field-diagram">
+    <defs>
+      <linearGradient id="field-color" x1="0%" y1="0%" x2="0%" y2="100%" gradientUnits="userSpaceOnUse">
+        <stop offset=".09" stop-color="#225bba" stop-opacity="0" />
+        <stop offset="0.2" stop-color="#225bba" stop-opacity=".9" />
+        <stop offset=".53" stop-color="#4075ce" stop-opacity=".78" />
+        <stop offset=".6" stop-color="#6c99e8" stop-opacity="0" />
+      </linearGradient>
+      <clipPath id="outside-magnet">
+        <path clip-rule="evenodd" d="M0 0H1536V1024H0ZM599 214L765 186L938 209V452L783 487L598 457Z" />
+      </clipPath>
+    </defs>
+    <g clip-path="url(#outside-magnet)" fill="none" stroke="url(#field-color)" stroke-width="1.65">
+      <path id="dipole-lines" />
+      <use href="#dipole-lines" transform="translate(1536 0) scale(-1 1)" />
+    </g>
+  </svg>
+</div>
+<div class="art" aria-hidden="true" data-art>
+  <img src="/posters/lens-array.webp" loading="lazy" fetchpriority="low" width="1942" height="809" alt="" />
+  <div class="glint"></div>
+  <canvas data-hero-canvas></canvas>
+</div>
+<div class="container scenes" role="group" aria-label="切换光影作品" hidden data-scenes>
+  <span aria-live="polite" data-scene-name>超导磁悬浮</span>
+  <button type="button" data-diagram aria-pressed="false" aria-controls="field-diagram" title="竖直磁偶极子与理想迈斯纳态无限平面的磁场示意，非实测数据">
+    磁力线<i aria-hidden="true"></i>
+  </button>
+  <button type="button" aria-label="上一幅" data-prev><Arrow angle={180} /></button>
+  <button type="button" aria-label="下一幅" data-next><Arrow /></button>
+  <button type="button" aria-label="暂停动画" data-motion hidden>
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+      <path class="pause" d="M4 2h2v12H4zM10 2h2v12h-2z" />
+      <path class="play" d="M4 2l10 6-10 6Z" />
+    </svg>
+  </button>
+</div>
+
+<style>
+  .cold {
+    position: absolute;
+    z-index: -1;
+    left:50%;
+    width:min(98%,56vw,820px);
+    top:calc(50% - 2.7rem);
+    transform:translate(-50%,-50%);
+    mask-image: linear-gradient(to right, transparent, #000 20%, #000 82%, transparent);
+    mix-blend-mode: multiply;
+  }
+  .cold img { width: 100%; height: auto; mask-image: linear-gradient(to bottom, #000 83%, transparent); }
+  .cold svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+  .cold.show-field svg { opacity: 1; }
+  .cold, .cold svg, .art { transition: opacity 280ms; }
+  .cold[aria-hidden="true"], .art:not(.visible) { opacity: 0; pointer-events: none; }
+  .art {
+    position: absolute;
+    z-index: -1;
+    width: min(96%,55vw,820px);
+    aspect-ratio: 720 / 500;
+    left:50%;
+    top:calc(50% - 2.7rem);
+    transform:translate(-50%, -50%);
+    mask-image: linear-gradient(to right, transparent, #000 15%, #000 85%, transparent);
+  }
+  .art img, .art canvas {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    transition: opacity 220ms;
+  }
+  .art img { object-fit: cover; object-position: right center; filter: invert(1) hue-rotate(178deg) saturate(1.7); mix-blend-mode: multiply; mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent); }
+  .art canvas, .art.is-drawing img { opacity: 0; }
+  .art.is-drawing canvas { opacity: 1; }
+  .glint {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 200ms;
+    background: radial-gradient(circle at var(--x) var(--y), #fff 0, #d8f3ff88 0.36%, #79b8ff28 2.7%, transparent 8%);
+    mix-blend-mode: multiply;
+  }
+  .art.lit:not(.is-drawing) .glint { opacity: 1; }
+  .scenes:not([hidden]) {
+    position: absolute;
+    inset: auto 0 1.65rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+  }
+  [data-motion] { order: -1; }
+  .scenes span {
+    font-size: var(--text-sm);
+    margin-right: 0.5rem;
+    color: #54657d;
+  }
+  button[data-diagram]:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 0.52rem;
+    width: auto;
+    font-size: var(--text-sm);
+    color: #54657d;
+    border: 0;
+    background: transparent;
+    border-radius: 0;
+    margin-right: 0.6rem;
+  }
+  button[data-diagram]:hover { color: var(--accent); }
+  [data-diagram] i { width: 30px; height: 17px; border-radius: 20px; background: #8996aa; padding: 3px; }
+  [data-diagram] i::after { content: ''; display: block; border-radius: 100%; width: 11px; height: 11px; background: white; transition: transform 200ms; }
+  [data-diagram][aria-pressed="true"] i { background: var(--accent); }
+  [data-diagram][aria-pressed="true"] i::after { transform: translateX(13px); background: white; }
+  button:not([hidden]) {
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: background-color 180ms, border-color 180ms;
+  }
+  button:hover { background: #edf3ff; border-color: var(--accent); }
+  button:not(.paused) .play, .paused .pause { display: none; }
+  @media (max-width:900px) {
+    .cold { width:min(100%,65vw + 110px,454px); }
+    .art { width:min(100%,65vw + 100px,442px); }
+    .scenes:not([hidden]) {gap:.45rem;bottom:1rem;flex-wrap:wrap;}
+    .scenes span {order:-2;width:100%;text-align:center;margin:0;}
+    button[data-diagram]:not([hidden]) {margin-right:.3rem;}
+  }
+  @media (max-width:500px) { .cold,.art {top:calc(50% - 3.25rem);} }
+</style>
+
+<script>
+  const stage = document.querySelector<HTMLElement>('[data-art]')!;
+  const canvas = stage.querySelector('canvas')!;
+  const scenes = document.querySelector<HTMLElement>('[data-scenes]')!;
+  const caption = scenes.querySelector<HTMLElement>('[data-scene-name]')!;
+  const play = scenes.querySelector<HTMLButtonElement>('[data-motion]')!;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const cold = document.querySelector<HTMLElement>('[data-cold]')!;
+  const toggle = scenes.querySelector<HTMLButtonElement>('[data-diagram]')!;
+  const names = ['超导磁悬浮', '透镜阵列', '语义流场', '注意力波', '拓扑点阵'];
+  const ctx = canvas.getContext('2d');
+
+  // Cross-section of an ideal vertical dipole above a Meissner half-space.
+  // Trace constant flux of the dipole and its opposite image, with height = 1.
+  function fieldPaths() {
+    let d = '';
+    for (let i = 0; i < 18; i++) {
+      const flux = 0.11 + 0.053 * i;
+      for (let j = 0; j <= 120; j++) {
+        const angle = Math.PI * j / 120;
+        const s = Math.sin(angle), c = Math.cos(angle);
+        let lo = 0, hi = Math.min(s * s / flux, c < 0 ? -1 / c : Infinity);
+        for (let k = 0; k < 16; k++) {
+          const r = (hi + lo) / 2;
+          const image = Math.sqrt(r*r + 4*r*c + 4);
+          if (s*s * (1 - (r/image) ** 3) > flux*r) lo = r;
+          else hi = r;
+        }
+        d += (j ? 'L' : 'M') + (768 + lo*267*s).toFixed(1) + ' ' + (335 - lo*267*c).toFixed(1);
+      }
+    }
+    return d;
+  }
+  const lines = cold.querySelector('#dipole-lines')!;
+  toggle.addEventListener('click', () => {
+    if (!lines.hasAttribute('d')) lines.setAttribute('d', fieldPaths());
+    const on = cold.classList.toggle('show-field');
+    toggle.setAttribute('aria-pressed', String(on));
+    caption.textContent = on ? '迈斯纳态示意' : names[0];
+  });
+
+  if (ctx) {
+    const g = ctx;
+    let scene = 0;
+    let paused = motion.matches;
+    let onscreen = true;
+    let frame = 0;
+    let elapsed = 0;
+    let previous = 0;
+    let px = 0, py = 0;
+
+    // Align the 720 × 500 canvas to the optical axis of the cropped lens image.
+    function draw(t: number) {
+      g.clearRect(-2, 0, 724, 500);
+      const x = 360 + px * 42, y = 245 + py * 32;
+      g.save();
+      g.translate(x, y);
+      g.rotate(-0.17);
+      if (scene === 2) {
+        const color = g.createLinearGradient(-340, 0, 340, 0);
+        color.addColorStop(0, '#225bba00');
+        color.addColorStop(0.3, '#225bba99');
+        color.addColorStop(0.56, '#144897d4');
+        color.addColorStop(0.8, '#408beaab');
+        color.addColorStop(1, '#225bba00');
+        g.strokeStyle = color;
+        g.lineWidth = 0.8;
+        for (let i = -42; i <= 42; i++) {
+          const d = i / 42;
+          g.beginPath();
+          for (let u = -365; u <= 360; u += 4) {
+            const amp = Math.exp(-(u*u)/54500);
+            const v = amp * (115 * Math.sin(u * 0.012 + d * 2.3 + t * 0.55) + d * 90);
+            g.lineTo(u, v);
+          }
+          g.stroke();
+        }
+      } else if (scene === 3) {
+        for (let i = 0; i < 88; i++) {
+          const d = i / 88;
+          g.beginPath();
+          g.ellipse(Math.cos(d * 6.28 + t * 0.4) * 58, 0, 199, 80 + 45 * Math.sin(t * 0.56 + d * 6.28), d * Math.PI + t * 0.19, 0, 2 * Math.PI);
+          g.strokeStyle = i % 6 === 0 ? '#225bba' : '#4173b977';
+          g.lineWidth = 0.85;
+          g.stroke();
+        }
+      } else if (scene === 4) {
+        for (let row = -19; row <= 19; row++) {
+          for (let col = -30; col <= 30; col++) {
+            const z = Math.sin(0.17 * col + t) * Math.cos(0.15 * row - t * 0.45);
+            const size = 1.8 + 0.86 * z;
+            g.fillStyle = z > 0.5 ? '#164391' : '#497bbb';
+            g.globalAlpha = 0.68 + z * 0.32;
+            g.beginPath();
+            g.arc(col * 8.8 + row * 3.2, row * 6.7 + 55 * z, size, 0, Math.PI * 2);
+            g.fill();
+          }
+        }
+      }
+      g.restore();
+    }
+
+    function tick(now: number) {
+      if (now - previous >= 32) {
+        elapsed += Math.min(0.06, (now - previous) / 1000);
+        draw(elapsed);
+        previous = now;
+      }
+      frame = requestAnimationFrame(tick);
+    }
+    function sync() {
+      cancelAnimationFrame(frame);
+      if (scene > 1 && onscreen && !document.hidden) {
+        draw(elapsed);
+        if (!paused) frame = requestAnimationFrame(tick);
+      }
+      play.hidden = scene <= 1;
+      play.classList.toggle('paused', paused);
+      play.setAttribute('aria-label', paused ? '播放动画' : '暂停动画');
+    }
+    function step(direction: number) {
+      scene = (scene + direction + names.length) % names.length;
+      stage.classList.toggle('is-drawing', scene > 1);
+      stage.classList.toggle('visible', scene !== 0);
+      cold.setAttribute('aria-hidden', String(scene !== 0));
+      toggle.hidden = scene !== 0;
+      caption.textContent = !scene && cold.classList.contains('show-field') ? '迈斯纳态示意' : names[scene];
+      sync();
+    }
+    const resize = new ResizeObserver(() => {
+      const dpr = Math.min(2, window.devicePixelRatio);
+      canvas.width = Math.round(canvas.clientWidth * dpr);
+      canvas.height = Math.round(canvas.clientHeight * dpr);
+      const scale = canvas.height / 500;
+      g.setTransform(scale, 0, 0, scale, 0, 0);
+      sync();
+    });
+    resize.observe(canvas);
+    new IntersectionObserver(([entry]) => {
+      onscreen = entry.isIntersecting;
+      sync();
+    }).observe(canvas);
+    stage.addEventListener('pointermove', event => {
+      if (motion.matches) return;
+      const rect = stage.getBoundingClientRect();
+      const pointer = (event.clientX - rect.left) / rect.width;
+      const p = 1 - (rect.right - event.clientX) / (rect.height * 2.4);
+      px = (pointer - .5) * 2;
+      py = (event.clientY - rect.top) / rect.height - 0.5;
+      stage.classList.toggle('lit', p > 0.38 && p < 0.98);
+      stage.style.setProperty('--x', pointer * 100 + '%');
+      stage.style.setProperty('--y', (69.8 - p * 25) + '%');
+    });
+    stage.addEventListener('pointerleave', () => stage.classList.remove('lit'));
+    scenes.querySelector('[data-prev]')!.addEventListener('click', () => step(-1));
+    scenes.querySelector('[data-next]')!.addEventListener('click', () => step(1));
+    play.addEventListener('click', () => { paused = !paused; sync(); });
+    motion.addEventListener('change', () => { paused = motion.matches; sync(); });
+    document.addEventListener('visibilitychange', sync);
+    scenes.hidden = false;
+  }
+</script>

@@ -1,5 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
+import ReaderActions from '../../components/ReaderActions.astro';
+import TitleText from '../../components/TitleText.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { formatDate, sortByDateDesc } from '../../utils/content';
 
@@ -19,20 +21,21 @@ const { Content } = await render(entry);
   <article class="band-light note-page">
     <div class="container">
       <header class="note-header">
-        <p class="meta-line">
-          <a href="/notes/" class="back-link">笔记</a> · {entry.data.topic} ·{' '}
+        <h1 class="page-h1-serif note-title"><TitleText title={entry.data.title} /></h1>
+        <p class="note-summary text-muted">{entry.data.summary}</p>
+        <p class="meta-line note-meta">
+          <a href={entry.data.archiveOnly ? '/notes/' : '/insights/'} class="back-link">{entry.data.archiveOnly ? '笔记' : '随笔'}</a> · {entry.data.topic} ·{' '}
           {formatDate(entry.data.publishedAt)}
         </p>
-        <h1 class="page-h1 note-title">{entry.data.title}</h1>
-        <p class="note-summary text-muted">{entry.data.summary}</p>
       </header>
 
       <div class="prose note-body">
         <Content />
       </div>
 
+      {!entry.data.archiveOnly && <ReaderActions />}
       <div class="note-foot">
-        <a href="/notes/" class="btn-subtle">返回全部笔记</a>
+        <a href={entry.data.archiveOnly ? '/notes/' : '/insights/'} class="btn-subtle">{entry.data.archiveOnly ? '返回全部笔记' : '更多观察'}</a>
       </div>
     </div>
   </article>
@@ -40,8 +43,10 @@ const { Content } = await render(entry);
 
 <style>
   .note-page {
-    padding-top: clamp(2.5rem, 5vw, 4rem);
+    padding-top: clamp(2.75rem, 5.5vw, 4.5rem);
   }
+
+  .note-page .container { max-width: calc(65ch + var(--gutter) * 2); }
 
   .note-header {
     padding-bottom: 2rem;
@@ -49,16 +54,16 @@ const { Content } = await render(entry);
     max-width: 68ch;
   }
 
-  .back-link:hover {
-    color: var(--accent);
-  }
-
-  .note-title {
-    margin-top: 0.75rem;
-  }
-
   .note-summary {
     margin-top: 0.85rem;
+  }
+
+  .note-meta {
+    margin-top: 1.05rem;
+  }
+
+  .back-link:hover {
+    color: var(--accent);
   }
 
   .note-body {

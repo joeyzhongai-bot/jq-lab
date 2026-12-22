@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><title>上线与恢复 · 锦秋Lab</title><style>*{box-sizing:border-box}
+:root{--ink:#162135;--blue:#1c56b7;--muted:#52627a;--line:#dce3ef;--serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",serif;--soft:#f1f6fd;scroll-padding-top:28px}
+body{margin:0;color:var(--ink);background:white;font:17px/1.95 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;text-rendering:optimizeLegibility;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+.shell{max-width:1160px;padding-inline:40px;margin:auto}
+a{color:var(--blue);text-decoration:underline;text-decoration-color:#9fb9e7;text-underline-offset:4px}
+a:hover{color:#083c94;text-decoration-color:currentColor}
+a:focus-visible,summary:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid #165ac4;outline-offset:4px}
+header{border-bottom:1px solid var(--line)}
+.bar,.line,.brand,.bar nav,.summary{display:flex;align-items:center;justify-content:space-between;gap:1.25rem}
+.bar{height:78px}.bar a,.aside a,footer a{text-decoration:none}
+.brand{font-size:1.2rem;gap:.55rem;font-weight:650;white-space:nowrap;letter-spacing:-.02em}
+.brand svg{width:36px}
+.bar nav{gap:clamp(15px,3.6vw,3rem);font-size:.93rem}
+.bar nav a{color:var(--muted);line-height:2.8}
+.bar nav [aria-current]{color:var(--blue);font-weight:600}
+.mast{padding-block:4.5rem 3.4rem}
+.mast.primary{display:grid;align-items:center;grid-template-columns:54% 46%;padding-block:3.8rem 3.45rem}
+.mast img{display:block;width:100%;height:auto}
+.kicker{font-size:.875rem;color:var(--blue);font-weight:580;margin:0 0 1rem}
+.kicker span{margin-left:1.2em;color:var(--muted);font-weight:450}
+h1,h2,h3,p,ul,pre{margin:0}
+h1,h2{font-family:var(--serif);letter-spacing:-.035em;line-height:1.4;font-weight:650;text-wrap:pretty}
+h1{font-size:clamp(2.4rem,5vw,3.85rem);line-height:1.28}
+em{font-style:normal;color:var(--blue)}
+.lede{max-width:49rem;margin:1.25rem 0 0;color:var(--muted);line-height:1.9}
+.primary .lede{max-width:30em}
+strong{font-weight:620;color:var(--ink)}
+.page{display:grid;grid-template-columns:14.2rem minmax(0,43.8rem);justify-content:space-between;gap:3.6rem;border-top:1px solid var(--line)}
+.aside{align-self:start;position:sticky;top:1.2rem;padding-top:2.7rem;font-size:.88rem;max-height:92vh;overflow:auto}
+.aside summary{list-style:none;font-weight:600;margin-bottom:.7rem}
+.aside nav{display:grid;gap:2px}
+.aside a{display:flex;align-items:baseline;gap:.8rem;color:var(--muted);line-height:1.6;padding:.48rem 0}
+.aside a span,.unit,small,output{font-variant-numeric:tabular-nums}
+.aside a span{color:#7889a5;font-size:.74rem;letter-spacing:.04em}
+.aside a:hover,.aside [aria-current],.aside [aria-current] span{color:var(--blue);font-weight:570}
+summary,.print{cursor:pointer}
+.print{font:inherit;border:0;background:none;padding:.5rem 0;color:var(--blue);margin-top:1.5rem}
+main{min-width:0;padding-top:2.75rem}
+.intro{font:600 1.42rem/1.8 var(--serif);margin-bottom:2.7rem}
+section{padding:2.8rem 0 3.2rem;border-bottom:1px solid var(--line)}
+section:first-child{padding-top:0}
+.intro+section{border-top:1px solid var(--line)}
+h2{font-size:clamp(1.62rem,3vw,2.22rem)}
+.unit{font-size:.83rem;font-weight:660;color:var(--blue);letter-spacing:.06em;margin-bottom:.48rem;display:flex;align-items:center;gap:.7rem}
+.unit:after{content:"";width:36px;height:1px;background:#9eb9e4}
+h3{font-weight:620;font-size:1.22rem;line-height:1.5;margin-top:2rem}
+main p,main ul{color:#33425a;margin-top:1.15rem}
+h3+p{margin-top:.7rem}
+li+li{margin-top:.8rem}
+ul{padding-left:1.35em}
+li::marker{color:var(--blue)}
+blockquote{margin:1.35em 0 0;padding:.35em 0 .35em 1.25em;border-left:2px solid var(--blue);font:560 1.17rem/1.92 var(--serif)}
+blockquote p{margin:0}
+main details{border-top:1px solid var(--line);padding-block:.35rem}
+main details[open]{padding-bottom:1.5rem}
+main details:first-of-type{margin-top:1.7rem}
+summary::-webkit-details-marker{display:none}
+main summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;line-height:1.65;font-weight:595;padding:.9rem 0}
+main summary:after,.aside summary:after{content:'+';color:var(--blue);font-size:1.35rem;line-height:1;font-weight:400}
+main details[open] summary{color:var(--blue)}
+main details[open] summary:after,.aside details[open] summary:after{content:'−'}
+.aside summary:after{display:none}
+main details p{margin-top:.75rem}
+.trial{background:var(--soft);border-radius:16px;margin-top:2.1rem;padding:1.7rem 2rem}
+.trial label{display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:1rem;margin-top:1rem}
+.trial input{accent-color:var(--blue);margin:0;display:block;width:100%;height:38px;cursor:pointer}
+.trial small,footer{color:var(--muted);font-size:.86rem}
+.trial output{color:var(--blue);font-weight:600;white-space:nowrap}
+.summary{justify-content:flex-start;line-height:1.65;margin:.85rem 0;padding-top:1rem;border-top:1px solid #ccdbef}
+.summary strong{font:600 2.2rem/1.2 var(--serif);color:var(--blue)}
+code{font: .88em/1.6 "SFMono-Regular",Consolas,monospace;padding:.2em .28em;background:#eff4fa;border-radius:4px}
+pre{overflow-wrap:normal;overflow:auto;font-size:.95rem;background:#13243b;color:#eff5ff;margin:1.2rem 0;padding:1.1rem 1.3rem;border-radius:10px;line-height:1.7}
+pre code{padding:0;background:none}
+footer{margin:2rem 0 4rem}
+@media(max-width:1000px){.page{grid-template-columns:12.5rem minmax(0,1fr);gap:2.7rem}}
+@media(max-width:850px){
+ .shell{padding-inline:6vw}.page{display:block}.aside{position:static;max-height:none;padding:0;border-bottom:1px solid var(--line)}
+ .aside summary{padding:1rem 0;margin-bottom:0;display:flex;justify-content:space-between;align-items:center}.aside summary:after{display:block}
+ .aside nav{padding-bottom:1rem}.aside a{min-height:44px}.print{display:none}main{padding-top:2rem}
+ .mast.primary{padding-block:2.8rem;grid-template-columns:59% 41%}
+ .intro{font-size:1.25rem;margin-bottom:2rem}
+}
+@media(max-width:620px){
+ body{font-size:1rem;line-height:1.88}
+ .bar{height:auto;flex-direction:column;gap:.1rem;padding-top:.85rem}.brand{font-size:1.08rem}.brand svg{width:30px}
+ .bar nav{width:100%;gap:.3rem;justify-content:space-between;font-size:clamp(.75rem,3.55vw,.87rem)}.bar nav a{min-height:44px;text-align:center;line-height:44px}
+ .bar nav a[aria-current]{border-bottom:2px solid var(--blue)}
+ .mast.primary,.mast{display:block;padding-block:2.2rem 1.65rem}.mast.primary{position:relative}
+ .mast img{width:75%;max-width:290px;margin:.55rem auto 0}
+ h1{font-size:clamp(1.93rem,8.2vw,2.9rem)}
+ .kicker{font-size:.805rem;margin-bottom:.85rem}.kicker span{margin-left:.9em}
+ .lede{margin-top:.85rem}
+ h3{font-size:1.1rem;margin-top:1.45rem}
+ .trial{padding:1.2rem}.trial label{font-size:.925rem}.summary{gap:.85rem}.summary strong{font-size:1.85rem}
+ section{padding-block:2rem 2.35rem}
+ pre{font-size:.87rem;padding:.86rem}
+ footer{margin-block:1.65rem 3rem}
+}
+@media print{
+ @page{size:A4;margin:18mm}
+ body{font-size:10.5pt;line-height:1.7}.bar nav,.aside,footer,.trial{display:none!important}
+ .bar{height:45px}.shell{padding-inline:0}.mast,.mast.primary{padding:1.55rem 0}.mast img{max-width:260px}
+ .page{display:block}main{padding-top:1.5rem}
+ section{padding:1.35rem 0 1.65rem}
+ h1{font-size:25pt}h2{font-size:18pt}h3{font-size:13pt}
+ h2,h3,.unit,summary{break-after:avoid}blockquote,main details,pre{break-inside:avoid}
+ a{color:inherit;text-decoration:none}pre,code{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f5f8;color:var(--ink)}
+}
+</style></head>
+<body id="top">
+<header><div class="shell bar"><a href="#top" class="brand"><svg width="39" height="23" viewBox="0 0 48 28" fill="none" stroke="currentColor" stroke-width="3.7" aria-hidden="true">
+  <path d="M4.08 13l11.48 6.625M12.5 4.58l6.625 11.476M24 1.5v13.25M35.5 4.58l-6.625 11.476M43.92 13l-11.48 6.625M1 24.5h13.25"/>
+  <path d="M22 24.5h25" stroke="#00bec6"/>
+</svg>锦秋Lab</a><nav aria-label="阅读指南"><a href="community.html">社区方案</a><a href="operator.html">首期运营</a><a href="operations.html">每月见面</a><a aria-current="page" href="deploy.html">上线与恢复</a></nav></div></header>
+<div class="shell mast ">
+  <div><p class="kicker">上线与恢复</p><h1>上线与恢复</h1><div class="lede"><p>包内带有编译好的页面、Node 服务和运行依赖。准备一台安装了 <strong>Node.js 22.16 或更新版本</strong>的主机、一个 HTTPS 域名和持久化磁盘。交付时在 Node 22.23.2 上测试。不要把整个目录当作 Web 根目录，也不要只上传 dist。网站采用单个 Node 进程和本地 SQLite，暂不支持多实例或无状态托管。</p></div></div>
+  
+</div>
+<div class="shell page">
+  <div class="aside"><details id="toc" open><summary>目录</summary><nav aria-label="章节"><a href="#part-1"><span>01</span>一台主机，三个位置</a><a href="#part-2"><span>02</span>检查包并解压</a><a href="#part-3"><span>03</span>设置站点和管理员</a><a href="#part-4"><span>04</span>启动和接入 HTTPS</a><a href="#part-5"><span>05</span>开放前从外网验收</a><a href="#part-6"><span>06</span>可选服务</a><a href="#part-7"><span>07</span>每月见面怎样接入外部渠道</a><a href="#part-8"><span>08</span>备份、恢复和换版本</a></nav></details>
+    <button class="print" type="button">打印或存为 PDF</button></div>
+  <main>
+    <section id="part-1"><div class="unit">01</div><h2>一台主机，三个位置</h2><ul>
+<li><strong>程序</strong>放在 <code>/opt/jinqiu-lab/current</code>，指向一个只读版本目录。每个版本单独解包。</li>
+<li><strong>数据</strong>放在 <code>/var/lib/jinqiu-lab/data</code>，服务账号可读写，保存 SQLite、上传的视频、管理员密钥摘要和来信。不要挂到公开路径。</li>
+<li><strong>配置</strong>放在 <code>/etc/jinqiu-lab/site.env</code>。备份放在独立的私有存储。演示与正式环境分别用自己的目录，勿混用。</li>
+</ul>
+<p>以下命令以已有 Nginx、systemd、独立服务账号 <code>jqlab</code> 的 Linux 主机为例。先准备好服务器、域名、证书和适用的站点信息。预览和打包不需要这些资源。其他系统也可直接用 Node 运行。</p></section><section id="part-2"><div class="unit">02</div><h2>检查包并解压</h2><p>把压缩包和旁边的 <code>.sha256</code> 文件放到同一个空目录。把下面的文件名换成实际名称。以下命令由有权限的部署人员执行。</p>
+<pre><code class="language-bash">artifact=jinqiu-lab-实际编号.tar.gz
+sha256sum -c "$artifact.sha256"
+version="/opt/jinqiu-lab/${artifact%.tar.gz}"
+install -d -m 0755 /opt/jinqiu-lab
+mkdir -m 0755 "$version"
+tar -xzf "$artifact" --strip-components=1 -C "$version"
+ln -s "$version" /opt/jinqiu-lab/current
+cd /opt/jinqiu-lab/current
+node -v
+</code></pre>
+<p>这是首次安装的做法。版本目录已存在时停止，避免覆盖。包内已带依赖，无需 npm install 或联网下载。需要先看页面时，只在本机空目录解压后执行 <code>JOEY_DATA_DIR="$(mktemp -d)" node server/index.mjs --preview</code>。不要把预览模式接入公网反代。</p></section><section id="part-3"><div class="unit">03</div><h2>设置站点和管理员</h2><pre><code class="language-bash">install -d -m 0700 -o jqlab -g jqlab /var/lib/jinqiu-lab
+install -d -m 0750 -o root -g jqlab /etc/jinqiu-lab
+install -m 0640 -o root -g jqlab deploy/site.env.example /etc/jinqiu-lab/site.env
+</code></pre>
+<p>首次安装后编辑 <code>site.env</code>。将 <code>PUBLIC_SITE_URL</code> 改成真实 HTTPS 来源地址，例如 <code>https://lab.example.org</code>，末尾不要加斜杠。网页、分享链接、RSS、站点地图和 Agent Card 将使用同一域名。用独立的主机名，站点部署在根路径。若改了数据路径，同时调整 systemd 的 <code>ReadWritePaths</code>。</p>
+<p>以下命令在安全终端中运行。密钥只显示一次，存入密码管理器，不要放进聊天、脚本或日志。服务器上只存摘要。</p>
+<pre><code class="language-bash">sudo -u jqlab /usr/bin/node --env-file=/etc/jinqiu-lab/site.env server/admin-key.mjs
+</code></pre>
+<p>轮换时在末尾加 <code>--rotate</code>。旧管理登录会失效。常规更新无须重新生成。管理员会话最长八小时，服务重启后需重新登录。</p></section><section id="part-4"><div class="unit">04</div><h2>启动和接入 HTTPS</h2><p>先核对 <code>command -v node</code> 与 service 文件中的路径。把 <code>deploy/nginx.conf.example</code> 复制为专属虚拟主机配置，将所有示例域名和证书路径改成实际值。首次启用前核对已有站点配置，不要覆盖无关文件。</p>
+<pre><code class="language-bash">install -m 0644 deploy/jinqiu-lab.service /etc/systemd/system/jinqiu-lab.service
+systemctl daemon-reload
+systemctl enable --now jinqiu-lab
+systemctl status jinqiu-lab
+nginx -t &#x26;&#x26; systemctl reload nginx
+</code></pre>
+<p>不使用 systemd 时，由服务账号在程序目录运行下列命令，进程管理器只启一个实例。</p>
+<pre><code class="language-bash">node --env-file=/etc/jinqiu-lab/site.env server/index.mjs --site
+</code></pre>
+<p>Node 只监听 <code>127.0.0.1:4379</code>。所有路径都由同一反代转发，尤其是 <code>/.well-known/agent-card.json</code>、<code>/api/a2a</code> 和视频的 Range 请求。代理要覆盖 X-Real-IP，直连开发时将 <code>JOEY_TRUST_PROXY</code> 设为 0。不要记录 Cookie、授权头或正文。不要在代理层缓存 API 和私有页面。</p></section><section id="part-5"><div class="unit">05</div><h2>开放前从外网验收</h2><p>把变量换成正式来源地址。前三个接口应分别返回公开问题、当前站点的 Agent Card 和对话状态，最后一个未登录请求应返回 401。</p>
+<pre><code class="language-bash">origin=https://lab.example.org
+curl -fsS "$origin/api/lab/board"
+curl -fsS "$origin/.well-known/agent-card.json"
+curl -fsS "$origin/api/talk/status"
+curl -sS -o /dev/null -w '%{http_code}\n' "$origin/api/lab/admin/desk"
+</code></pre>
+<p>从未登录的浏览器查看 <code>/llms.txt</code>、<code>/skills/jinqiu-lab-reader/SKILL.md</code> 和 <code>/api/lab/briefing?topic=film</code>，核对来源域名与原文链接。正式站只对无凭据的公开简报 GET 和 HEAD 允许跨域读取。成员资料、申请和管理台继续限制访问。技能需要联网且能读 Markdown 的个人助手。单纯复制手机摘录不依赖外部工具联网。</p>
+<p>用两个独立的手机浏览器提交测试回应。在 <code>/desk/</code> 审核、介绍两人、分别确认、私聊、约回访、写结果。另用无痕窗口核查待审内容与私下申请不可见。用一条测试视频验证上传、播放和拖动。正式开放前撤回测试内容，核对首页与分享卡片、署名、规则、投诉渠道、运营主体和适用的备案信息。建议用真实网络、目标 Agent 客户端和手机再走一次授权与撤销。</p></section><section id="part-6"><div class="unit">06</div><h2>可选服务</h2><ul>
+<li><strong>模型。</strong> 预设三轮可以直接运行。若要现场生成追问，另行安装 llama-server，配置 <code>JOEY_LLAMA_BIN</code> 与 <code>JOEY_GGUF</code> 的绝对路径，放在服务账号可读的非公开位置。模型未打包。用虚构材料实测一轮，状态页只说明配置。</li>
+<li><strong>会后一对一。</strong> 推荐只填 <code>LAB_BOOKING_URL</code>，保持 <code>JOEY_BOOKING_URL</code> 为空。前者只在会后受邀人接受邀请后展示。可以填 <a rel="noreferrer" target="_blank" href="https://support.google.com/calendar/answer/10733297?hl=zh-Hans">Google 日历</a>或<a rel="noreferrer" target="_blank" href="https://www.feishu.cn/hc/zh-CN/articles/707483949802-%E5%9C%A8%E6%97%A5%E5%8E%86%E4%B8%AD%E4%BD%BF%E7%94%A8%E4%B8%80%E5%AF%B9%E4%B8%80%E9%A2%84%E7%BA%A6%E5%8A%9F%E8%83%BD">飞书日历</a>的 HTTPS 预约链接。日历处理时段和冲突，站内不读取日程，不识别预约是否完成。两项都留空时，对方填写方便的时间，由主持人回复安排。</li>
+<li><strong>向初聊访客开放日历。</strong> 只有希望完成普通 AI 初聊的访客也能预约时，才填 <code>JOEY_BOOKING_URL</code>。没有单独的会后链接时，受邀人接受后也可使用这条链接。任何站外链接都可能被转发，建议单独限定可约的时段。</li>
+<li><strong>邮件。</strong> 填 <code>SMTP_HOST</code>、<code>SMTP_PORT</code>、<code>SMTP_FROM</code> 和需要的服务账号。465 用 TLS，587 用 STARTTLS。默认仅站内提醒。开启后先用自己控制的测试邮箱做验证码、通知与退订验收。邮件通知不附成员原文。</li>
+<li><strong>改站名或内容。</strong> 站点地址由环境变量决定。署名、备案、首期题目和页面内容在源码中修改并重新打包。首期问题只在空库首次运行时写入，已有库请到工作台编辑运营内容。</li>
+</ul></section><section id="part-7"><div class="unit">07</div><h2>每月见面怎样接入外部渠道</h2><p>不填任何额外配置也能发起活动、人工审阅、站内通知、跟进一对一和导出各期人数。若需要群入口，先用工作台的“运营 → 通知与群”设置本期二维码或飞书群分享链接。入口只给确认席位的人，不需要机器人。新活动可以从工作台直接发布，无须重新打包。北京时间按自然月限制一场。</p>
+<p><strong>外部接口默认关闭。</strong> 本地开发、预览、局域网演示不调用群机器人或表格接口。下面是正式站的可选配置。所有密钥、链接、应用和群标识只写入受限的服务器环境文件。不要把它们填进公开介绍、前端代码或交付包里的示例文件。变更后重启服务，重新登录。对外启用前，用自己管理的测试群、测试表和模拟资料走一遍。</p>
+<p><strong>群通知需要人工确认。</strong> 机器人面对指定的整个群，和站内逐人通知的接收范围分开。先预览群名称、正文和本站链接，再点击确认。所有目标显示名称限 1 到 32 个字，请用便于核对的名称，不填密钥。改群时同时修改显示名称。平台返回成功后请在客户端核对。断网、超时、进程重启时如回执不明，先查平台，系统不会自动重发。</p><h3>飞书群</h3><p>已有群按<a rel="noreferrer" target="_blank" href="https://open.feishu.cn/document/client-docs/bot-v3/add-custom-bot?lang=zh-CN">飞书自定义机器人说明</a>设置 <code>LAB_FEISHU_WEBHOOK</code> 和 <code>LAB_FEISHU_TARGET</code>。使用签名校验时填 <code>LAB_FEISHU_SIGN</code>。如另设关键词或来源 IP 限制，请使测试正文和生产出口符合要求。不要把机器人地址用作参加者的入群链接。</p>
+<p>如需从工作台新建内部筹备群，再给飞书自建应用开启机器人，配置 <code>LAB_FEISHU_APP_ID</code>、<code>LAB_FEISHU_APP_SECRET</code> 与 <code>LAB_FEISHU_OWNER</code>。群主使用这个应用下的 Open ID。请为应用配置 <code>im:chat:create</code> 和 <code>im:message:send_as_bot</code>，发布到实际租户并核对可用范围。服务端用<a rel="noreferrer" target="_blank" href="https://open.feishu.cn/document/uAjLw4CM/ukTMukTMukTM/authentication-management/access-token/tenant_access_token">自建应用凭证</a>访问<a rel="noreferrer" target="_blank" href="https://open.feishu.cn/document/server-docs/group/chat/create">创建群</a>和<a rel="noreferrer" target="_blank" href="https://open.feishu.cn/document/server-docs/im-v1/message/create">发送消息</a>。只创建当期筹备群，不上传报名名单。</p>
+<p>参加者使用另一个可对外开放的群。管理员需要先验证外部成员是否能进入。工作台接收飞书的 HTTPS <a rel="noreferrer" target="_blank" href="https://open.feishu.cn/document/server-docs/group/chat/link">群分享链接</a>。若涉及外部机器人，请先核对<a rel="noreferrer" target="_blank" href="https://open.feishu.cn/document/uAjLw4CM/ukzMukzMukzM/develop-robots/add-bot-to-external-group">飞书外部群的限制</a>。取消活动或撤下入口不会解散外部群。</p><h3>飞书多维表格</h3><p>只同步每场汇总。先给自建应用设置 <code>LAB_FEISHU_APP_ID</code>、<code>LAB_FEISHU_APP_SECRET</code>，开放 <code>base:record:create</code> 和 <code>base:record:update</code>，把目标表的编辑权限授予应用。只做表格不需要填群主。按官方<a rel="noreferrer" target="_blank" href="https://open.feishu.cn/document/server-docs/docs/bitable-v1/app-table-record/create">新增记录</a>和<a rel="noreferrer" target="_blank" href="https://open.feishu.cn/document/server-docs/docs/bitable-v1/app-table-record/update">更新记录</a>的要求准备目标数据表。</p>
+<ol>
+<li>新建一张限制访问的表。文本列命名为“月份”“城市”“主题”“进度”。数字列命名为“报名”“确认席位”“实际到场”“带回结果”“已邀深聊”“已约时间”“已深聊”。请保持列名一致，不要把这些列设成公式列。</li>
+<li>配置 <code>LAB_FEISHU_BASE_TOKEN</code>、<code>LAB_FEISHU_TABLE_ID</code> 和便于核对的 <code>LAB_FEISHU_TABLE_LABEL</code>。前两项分别对应目标多维表格的 app_token 和数据表标识。由部署人对照飞书里的真实表名填写显示名称。换表时请一并改名。</li>
+<li>进入“运营 → 每月安排”，选择场次，展开“飞书多维表格”。确认开启后新增一行，保存平台返回的记录标识。之后服务约每分钟检查一次，仅在汇总有变化时改写原行。取消或会后 30 天时写入最终状态。停止同步不删除已写入的记录。站点不读取表中其他行。</li>
+<li>回执不明时暂停。先查表内是否已有该行，再核对权限、表头和应用出口。首次写入使用固定的请求标识，但重复请求仍需人工核对。修改目标配置后要先停旧同步，再重新确认。备份恢复会暂停原来的外部写入。</li>
+</ol><h3>微信与企业微信</h3><p>个人微信群使用手动转发和二维码。活动页只展示本期确认过的群入口。工作台可上传最多 1 MB 的 PNG 或 JPEG，二维码须单独导出并核对有效期，别用含其他联系人信息的聊天截图。</p>
+<p>已有企业微信内部群按<a rel="noreferrer" target="_blank" href="https://developer.work.weixin.qq.com/document/path/91770">群机器人说明</a>填 <code>LAB_WECOM_WEBHOOK</code>、<code>LAB_WECOM_TARGET</code>。客户群另用<a rel="noreferrer" target="_blank" href="https://developer.work.weixin.qq.com/document/path/92229">客户群进群方式</a>，取到入群二维码后再交给本站展示。</p>
+<p>如果需要给一个指定的企业微信客户群准备群发，填 <code>LAB_WECOM_CORP</code>、<code>LAB_WECOM_SECRET</code>、<code>LAB_WECOM_SENDER</code>、<code>LAB_WECOM_CHAT</code>、<code>LAB_WECOM_CUSTOMER_TARGET</code>。依次对应企业、客户联系应用凭据、负责成员、客户群和显示名。核对应用权限、负责人可见范围、客户群归属和服务器出口。服务端<a rel="noreferrer" target="_blank" href="https://developer.work.weixin.qq.com/document/path/91039">获取凭据</a>后创建<a rel="noreferrer" target="_blank" href="https://developer.work.weixin.qq.com/document/path/92135">客户群群发任务</a>。工作台显示“待企业微信成员确认”，负责人还要在客户端确认。站点不代替他操作，不把任务受理统计成送达。</p><h3>开放报名前演练</h3><p>用空白测试数据走一次。用手机甲报名，电脑确认，用手机乙候补。只有甲可以看到地址和群入口。检查发往测试群的链接不能显示地址。核对站内通知、拒绝、退订、过期群码和撤回后的状态。会后确认本人同意之前，不能给他安排深聊。对群内宣传、活动场地、资料处理和对外展示内容，请由实际运营方核对适用要求。</p></section><section id="part-8"><div class="unit">08</div><h2>备份、恢复和换版本</h2><p>备份包含个人资料和私聊。先准备加密、未公开、只有服务账号可访问的独立存储。建议每天备份，首期按七天安排轮换，每周在隔离的另一台机器上试一次恢复。<strong>定时任务默认关闭，程序不会自动删除旧备份。</strong> 由部署负责人选择下方的定时或手动方式。</p><h3>可选的每日备份与恢复核验</h3><p>单机 Linux 可用包内的 systemd 模板。先在服务器核对 Node 路径、服务账号、<code>JOEY_DATA_DIR</code> 和备份盘挂载位置。示例使用 <code>/srv/jinqiu-backups</code>，放在程序、数据和收件箱目录之外。若改路径，同时改备份服务的 <code>RequiresMountsFor</code>、<code>ExecStart</code> 和 <code>ReadWritePaths</code>。服务不负责加密或上传，请先按主机的存储方案落实。</p>
+<p>以下命令由部署人员在程序目录运行。确认挂载后先手动试一次，成功再启用定时器。</p>
+<pre><code class="language-bash">install -d -m 0700 -o jqlab -g jqlab /srv/jinqiu-backups
+install -m 0644 deploy/jinqiu-lab-backup.service deploy/jinqiu-lab-backup.timer /etc/systemd/system/
+systemctl daemon-reload
+systemd-analyze verify /etc/systemd/system/jinqiu-lab-backup.service /etc/systemd/system/jinqiu-lab-backup.timer
+systemctl start jinqiu-lab-backup.service
+journalctl -u jinqiu-lab-backup.service -n 15 --no-pager
+</code></pre>
+<p>看见“备份和恢复核验通过”和新目录名后再执行以下命令。定时器按服务器当地时间每天 03:30 触发。停机错过的那次会在定时器恢复后补跑，详见 <a rel="noreferrer" target="_blank" href="https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html">systemd 定时器说明</a>。</p>
+<pre><code class="language-bash">systemctl enable --now jinqiu-lab-backup.timer
+systemctl list-timers jinqiu-lab-backup.timer
+</code></pre>
+<p>每次运行会新建一份完整快照，在独立临时目录试恢复，核对文件摘要、SQLite 完整性、外键和已发布视频。只清理本次演练的临时目录。核验通过后才把快照改名为 <code>jinqiu-时间戳-随机编号</code>，时间戳采用 UTC。核验过程不切换线上目录，也不启动恢复出的服务。同机试恢复无法检验异机权限、存储故障或登录流程，需要另行演练。</p>
+<p><strong>日常检查</strong>　分别看最近一次执行、最近一次成功及剩余空间。若新一次失败，不能用上次成功记录代替。可在主机监控里设置“超过 26 小时无成功记录”和低磁盘余量告警。</p>
+<pre><code class="language-bash">systemctl show jinqiu-lab-backup.service -p Result -p ExecMainStatus -p ExecMainExitTimestamp
+journalctl -u jinqiu-lab-backup.service --grep='备份和恢复核验通过' -n 1 --no-pager
+df -h /srv/jinqiu-backups
+du -sh /srv/jinqiu-backups
+</code></pre>
+<p>按实际视频和来信增长估算容量。除了保留的快照，还需为下一份全量备份和一次临时恢复预留空间。建议在独立存储上设配额，由负责人定期核对历史版本，确认新备份可在异机恢复后，再按保留期轮换。空间不足时，可先执行 <code>systemctl disable --now jinqiu-lab-backup.timer</code> 暂停后续任务，处理容量后再启用。不要把中断残留的 <code>.partial-*</code> 或 <code>.restore-check-*</code> 当作可用快照。</p><h3>手动备份及异机恢复</h3><p>下列命令在程序目录由服务账号执行。目标必须是站点外不存在的新目录。备份用 SQLite 在线副本，随后复制已发布的 MP4 和保留期内的来信。为了使三者一致，迁移前先暂停写入，等上传完成再备份。</p>
+<pre><code class="language-bash">snap="/srv/jinqiu-backups/$(date +%Y%m%d-%H%M%S)"
+node --env-file=/etc/jinqiu-lab/site.env server/snapshot.mjs backup "$snap"
+</code></pre>
+<p>异机恢复时，先把选定的完整快照放到受控的私有存储，在另一台主机的同版程序目录执行。把 <code>snap</code> 改为实际路径，定时和手动生成的快照都适用。</p>
+<pre><code class="language-bash">snap="/srv/jinqiu-backups/已核验的快照目录名"
+node server/snapshot.mjs verify "$snap"
+node server/snapshot.mjs restore "$snap" /var/lib/jinqiu-lab/restored
+</code></pre>
+<p>示例恢复目录与原数据目录并列，服务账号要有在父目录中创建子目录的权限。校验或复制中断留下的 <code>.partial-*</code> 目录不能用于恢复。</p>
+<p>恢复后把 <code>JOEY_DATA_DIR</code> 指向新目录，清空旧 <code>JOEY_INBOX</code> 覆盖值，核对写权限和 systemd 设置，重新生成管理密钥。备份不带管理密钥、Agent 授权、临时 AI 会话或模型。成员登录与找回码摘要保留到快照时点。先在隔离环境关闭发信和全部外部渠道，核对备份以后发生的注销、删除、退订和撤权，再开放访问。旧数据先保留到新站验收完毕。</p>
+<p>升级前完成备份和校验。把新包解压到新版本目录，停服切换 <code>current</code> 符号链接，再启动并复验。若程序启动失败，切回原版本。遇到数据库版本不兼容，使用升级前的备份恢复到另一个新目录，勿用旧程序覆盖新库。</p></section>
+    <footer class="line"><a href="#top">回到开头 ↑</a><span>上线与恢复 · 锦秋Lab</span></footer>
+  </main>
+</div>
+<script>(() => {
+  const id=v=>document.getElementById(v);
+  const toc=id('toc');
+  const narrow=matchMedia('(max-width:850px)');
+  const layout=()=>{toc.open=!narrow.matches;};
+  layout();narrow.addEventListener('change',layout);
+  document.querySelector('.print').addEventListener('click',()=>window.print());
+  let folded=[];
+  addEventListener('beforeprint',()=>{
+    folded=Array.from(document.querySelectorAll('main details:not([open])'));
+    folded.forEach(el=>el.open=true);
+  });
+  addEventListener('afterprint',()=>folded.forEach(el=>el.open=false));
+  const sections=Array.from(document.querySelectorAll('main section'));
+  const links=[...toc.querySelectorAll('a')];
+  let queued=false;
+  function progress() {
+    const active=sections.findLastIndex(section=>section.getBoundingClientRect().top<innerHeight*.37);
+    links.forEach((link,i)=>{if(i===active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});
+    queued=false;
+  }
+  progress();
+  addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(progress);}},{passive:true});
+  const total=id('total'),repeat=id('repeat');
+  if(!total)return;
+  function counts() {
+    const n=Number(total.value);
+    repeat.max=String(n);repeat.disabled=n===0;
+    const m=Math.min(Number(repeat.value),n);
+    id('share').textContent=(n*10)+'%';
+    id('total-label').textContent=n+' 对';
+    id('repeat-label').textContent=m+' 对';
+    id('conclusion').textContent=n<3?'先停下招新，问问哪几次介绍没帮上忙。':n<4?'继续做同一类题，看看下次能不能多回来一对。':m<2?'先问问做过一次的人，为什么没打算再合作。':'可以小范围试第二道题。';
+  }
+  total.addEventListener('input',counts);
+  repeat.addEventListener('input',counts);
+  counts();
+})();
+</script></body></html>

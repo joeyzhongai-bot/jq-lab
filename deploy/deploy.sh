@@ -1,29 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROJECT_DIR="$(dirname "$SCRIPT_DIR")"
-ENV_FILE="$SCRIPT_DIR/.env.deploy"
-
-if [[ ! -f "$ENV_FILE" ]]; then
-  echo "未找到 $ENV_FILE，请先复制 deploy/.env.deploy.example 为 deploy/.env.deploy 并填写服务器配置。"
-  exit 1
-fi
-
-# shellcheck disable=SC1090
-source "$ENV_FILE"
-
-cd "$PROJECT_DIR"
-echo "1/3 开始构建静态站点..."
-npm run build
-
-echo "2/3 校验构建输出（检查零境外 CDN 依赖）..."
-if grep -rnE "fonts\.googleapis\.com|fonts\.gstatic\.com|unpkg\.com|cdn\.jsdelivr\.net|youtube\.com" dist/; then
-  echo "警告：检测到潜在境外资源引用，请排查后再上线。"
-  exit 1
-fi
-
-echo "3/3 通过 rsync 增量同步 dist/ 到 ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}..."
-rsync -avz --delete -e "ssh -p ${DEPLOY_PORT:-22}" dist/ "${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/"
-
-echo "发布完成。"
+cd "$(dirname "$0")/.."
+case "${1:-}" in
+  "") npm run release; exit 0 ;;
+  --upload) ;;
+  *) printf '%s\n' "默认仅本地打包。显式加 --upload 只上传压缩包和校验文件。" >&2; exit 2 ;;
+esac
+[[ -f deploy/.env.deploy ]] || { printf '%s\n' '请先配置 deploy/.env.deploy。' >&2; exit 1; }
+# shellcheck disable=SC1091
+source deploy/.env.deploy
+[[ "${DEPLOY_HOST:-}" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]+$ && "${DEPLOY_USER:-}" =~ ^[a-z_][a-z0-9_-]*$ &&
+   "${DEPLOY_PORT:-22}" =~ ^[0-9]{1,5}$ && "${DEPLOY_PATH:-}" =~ ^/[a-zA-Z0-9_-][a-zA-Z0-9_./-]*$ &&
+   "$DEPLOY_PATH" != *..* && "$DEPLOY_HOST" != lab.example.org ]] || { printf '%s\n' '请核对部署参数。' >&2; exit 1; }
+npm run release
+npm run test:release
+artifact="$(cat release/current.txt)"
+[[ "$artifact" =~ ^jinqiu-lab-[0-9a-f]{12}\.tar\.gz$ ]] || exit 1
+rsync --ignore-existing -av -e "ssh -p ${DEPLOY_PORT:-22}" "release/$artifact" "release/$artifact.sha256" "${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}/"
+printf '%s\n' '上传完毕。尚未切换线上服务。'

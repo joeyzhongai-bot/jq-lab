@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>中英混排字号与行宽标尺 · 锦秋Lab</title>
+    <style>
+      :root {
+        --bg: #f6f5f1;
+        --panel: #ffffff;
+        --ink: #111315;
+        --muted: #525760;
+        --accent: #0b5d87;
+        --border: rgba(17, 19, 21, 0.14);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+        padding: 1.5rem;
+      }
+
+      .layout {
+        max-width: 1020px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 290px 1fr;
+        gap: 2rem;
+        align-items: start;
+      }
+
+      .controls {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.1rem;
+        font-size: 14px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+
+      .field-head {
+        display: flex;
+        justify-content: space-between;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      input[type='range'] {
+        width: 100%;
+        accent-color: var(--accent);
+      }
+
+      .copy-btn {
+        appearance: none;
+        background: var(--ink);
+        color: #fff;
+        border: 0;
+        padding: 0.6rem 1rem;
+        font: inherit;
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .copy-btn:hover {
+        background: var(--accent);
+      }
+
+      .preview-sheet {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        padding: 2rem;
+        overflow-x: auto;
+      }
+
+      .specimen {
+        margin-inline: auto;
+      }
+
+      .specimen h1 {
+        margin: 0 0 1rem;
+        font-family: 'Songti SC', 'STSong', Georgia, serif;
+        line-height: 1.25;
+        letter-spacing: -0.02em;
+      }
+
+      .specimen p {
+        margin: 0 0 1rem;
+      }
+
+      .specimen .meta {
+        color: var(--muted);
+        font-size: 14px;
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.85rem;
+        border-bottom: 1px solid var(--border);
+        font-variant-numeric: tabular-nums;
+      }
+
+      @media (max-width: 760px) {
+        body { padding: 0.65rem; }
+        .layout { grid-template-columns: minmax(0, 1fr); gap: 0.65rem; }
+        .controls {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          padding: 0.85rem;
+          gap: 0.85rem 1rem;
+        }
+        .field-head { flex-wrap: wrap; gap: 0.25rem; }
+        input[type="range"] { width: 100%; min-width: 0; margin: 0; }
+        .copy-btn { grid-column: 1 / -1; border-radius: 5px; }
+        .preview-sheet { padding: 1rem; overflow-wrap: anywhere; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="controls">
+        <div class="field">
+          <div class="field-head">
+            <span>正文字号</span>
+            <span id="val-size">16px</span>
+          </div>
+          <input type="range" aria-label="正文字号" id="size" min="14" max="21" step="1" value="16" />
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span>行高倍数</span>
+            <span id="val-lh">1.75</span>
+          </div>
+          <input type="range" aria-label="行高倍数" id="lh" min="1.4" max="2.1" step="0.05" value="1.75" />
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span>栏宽字符 (ch)</span>
+            <span id="val-measure">60ch</span>
+          </div>
+          <input type="range" aria-label="栏宽字符数" id="measure" min="40" max="76" step="2" value="60" />
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <span>标题比例</span>
+            <span id="val-ratio">1.50</span>
+          </div>
+          <input type="range" aria-label="标题比例" id="ratio" min="1.2" max="2.0" step="0.05" value="1.5" />
+        </div>
+
+        <button type="button" class="copy-btn" id="copy-css">复制 CSS 变量</button>
+      </aside>
+
+      <div class="preview-sheet">
+        <article class="specimen" id="specimen">
+          <div class="meta" id="specimen-meta">正文字号 16px · 行高 1.75 · 栏宽 60ch</div>
+          <h1 id="specimen-h1">克制的排版与稳定的阅读节奏</h1>
+          <p>
+            中文与英文混排时，合适的行宽决定眼睛回扫的疲劳程度。通常把正文限制在 55ch 到 65ch 之间，既能保持每行 30 个左右汉字的紧凑韵律，又能让代码标识符与数字自然嵌入句子里。
+          </p>
+          <p>
+            Good editorial typography relies on proportion, line measure, and predictable contrast rather than decorative borders or oversized hero banners.
+          </p>
+        </article>
+      </div>
+    </div>
+
+    <script>
+      const sizeEl = document.getElementById('size');
+      const lhEl = document.getElementById('lh');
+      const measureEl = document.getElementById('measure');
+      const ratioEl = document.getElementById('ratio');
+      const specimen = document.getElementById('specimen');
+      const h1 = document.getElementById('specimen-h1');
+      const meta = document.getElementById('specimen-meta');
+      const copyBtn = document.getElementById('copy-css');
+
+      function update() {
+        const size = Number(sizeEl.value);
+        const lh = Number(lhEl.value);
+        const measure = Number(measureEl.value);
+        const ratio = Number(ratioEl.value);
+        const h1Size = Math.round(size * ratio * ratio);
+
+        document.getElementById('val-size').textContent = `${size}px`;
+        document.getElementById('val-lh').textContent = lh.toFixed(2);
+        document.getElementById('val-measure').textContent = `${measure}ch`;
+        document.getElementById('val-ratio').textContent = ratio.toFixed(2);
+
+        specimen.style.fontSize = `${size}px`;
+        specimen.style.lineHeight = String(lh);
+        specimen.style.maxWidth = `${measure}ch`;
+        h1.style.fontSize = `${h1Size}px`;
+        meta.textContent = `正文字号 ${size}px · 标题 ${h1Size}px · 行高 ${lh.toFixed(2)} · 栏宽 ${measure}ch`;
+      }
+
+      [sizeEl, lhEl, measureEl, ratioEl].forEach((el) => {
+        el.addEventListener('input', update);
+      });
+
+      copyBtn.addEventListener('click', async () => {
+        const size = Number(sizeEl.value);
+        const lh = Number(lhEl.value).toFixed(2);
+        const measure = Number(measureEl.value);
+        const ratio = Number(ratioEl.value);
+        const h1Size = Math.round(size * ratio * ratio);
+        const css = `:root {\n  --text-body: ${size}px;\n  --text-heading: ${h1Size}px;\n  --line-height-body: ${lh};\n  --measure-prose: ${measure}ch;\n}`;
+        try {
+          await navigator.clipboard.writeText(css);
+          copyBtn.textContent = '已复制 CSS';
+          setTimeout(() => {
+            copyBtn.textContent = '复制 CSS 变量';
+          }, 1500);
+        } catch {
+          copyBtn.textContent = '已选中，请手动复制';
+          let fallback = document.getElementById('css-code');
+          if (!fallback) {
+            fallback = document.createElement('textarea');
+            fallback.id = 'css-code';
+            fallback.setAttribute('aria-label', 'CSS 变量');
+            fallback.style.cssText = 'grid-column:1/-1;width:100%;min-height:110px';
+            copyBtn.after(fallback);
+          }
+          fallback.value = css;
+          fallback.select();
+        }
+      });
+
+      update();
+    </script>
+  </body>
+</html>

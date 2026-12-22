@@ -1,0 +1,15 @@
+---
+import LensMark from './LensMark.astro';
+---
+<div class="voice" aria-hidden="true"><LensMark /></div>
+<style>
+  .voice { color: var(--accent); }
+  .voice :global(svg) { display: block; width: 100%; height: auto; }
+  @media (prefers-reduced-motion:no-preference) {
+    .voice :global(path:last-child) {
+      transform-origin: 22px center;
+      animation: listening 3.4s ease-in-out infinite;
+    }
+  }
+  @keyframes listening { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.62); } }
+</style>

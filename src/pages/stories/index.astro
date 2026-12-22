@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/lab.css';
+---
+<BaseLayout title="分享" shareImage="/posters/jinqiu-cube.webp">
+  <div class="lab page narrow" id="story"><noscript>请启用 JavaScript 查看这篇分享。</noscript></div>
+</BaseLayout>
+<script>
+  import { mountStory } from '../../lib/story';
+  mountStory();
+</script>

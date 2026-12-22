@@ -1,150 +1,75 @@
 ---
 import { siteConfig } from '../site.config';
-
-const year = new Date().getFullYear();
+import { stripBase } from '../utils/url';
+import LensMark from './LensMark.astro';
+import Arrow from './Arrow.astro';
 ---
-
-<footer class="site-footer">
+<footer class:list={['site-footer', { 'home-footer': stripBase(Astro.url.pathname) === '/' && !siteConfig.icpNumber && !siteConfig.policeRecord }]}>
   <div class="container">
-    <div class="footer-grid">
-      <div class="footer-col">
-        <p class="footer-brand">{siteConfig.brandName}</p>
-        <p class="footer-desc text-muted">{siteConfig.tagline}</p>
-      </div>
-
-      <div class="footer-col">
-        <p class="footer-title">频道目录</p>
-        <ul class="footer-links">
-          {
-            siteConfig.nav.map((item) => (
-              <li>
-                <a href={item.href}>{item.label}</a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-
-      <div class="footer-col">
-        <p class="footer-title">订阅与联系</p>
-        <ul class="footer-links">
-          <li><a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a></li>
-          {
-            siteConfig.links.map((link) => (
-              <li>
-                <a
-                  href={link.href}
-                  target={link.href.startsWith('http') ? '_blank' : undefined}
-                  rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
+    <div class="footer-row">
+      <a href="/" class="footer-name"><LensMark />{siteConfig.brandName}</a>
+      <nav aria-label="页脚">
+        {[...siteConfig.nav, siteConfig.network].map(item => <a href={item.href}>{item.label}</a>)}
+      </nav>
+      <a href="#top" class="to-top">回到顶部 <Arrow size={16} angle={-90} /></a>
     </div>
-
-    <div class="footer-bottom meta-line">
-      <span>© {year} {siteConfig.brandName}</span>
-      {
-        (siteConfig.icpNumber || siteConfig.policeRecord) && (
-          <div class="beian-group">
-            {siteConfig.icpNumber && (
-              <a
-                href="https://beian.miit.gov.cn/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {siteConfig.icpNumber}
-              </a>
-            )}
-            {siteConfig.policeRecord && <span>{siteConfig.policeRecord}</span>}
-          </div>
-        )
-      }
+    <div class="footer-row">
+      <span>© {new Date().getFullYear()} {siteConfig.brandName}</span>
+      {(siteConfig.icpNumber || siteConfig.policeRecord) && (
+        <div class="links">
+          {siteConfig.icpNumber && <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">{siteConfig.icpNumber}</a>}
+          {siteConfig.policeRecord && <span>{siteConfig.policeRecord}</span>}
+        </div>
+      )}
+      <div class="links">
+        {siteConfig.email && <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>}
+        {siteConfig.links.map(link =>
+          <a href={link.href} target={link.href.startsWith('http') ? '_blank' : undefined}
+            rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}>
+            {link.label} <Arrow angle={-45} size={15} />
+          </a>)}
+      </div>
     </div>
   </div>
 </footer>
 
 <style>
   .site-footer {
-    background-color: var(--bg);
-    border-top: 1px solid var(--border-strong);
-    padding-block: 3.5rem 2.25rem;
+    background: var(--bg-ink);
+    color: var(--ink-muted-on-dark);
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid var(--border-dark);
   }
-
-  .footer-grid {
-    display: grid;
-    grid-template-columns: 1.6fr 1fr 1fr;
-    gap: 2.5rem;
-    padding-bottom: 2.5rem;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .footer-brand {
-    font-family: var(--font-serif);
-    font-weight: 700;
-    font-size: var(--text-heading);
-    margin-bottom: 0.75rem;
-  }
-
-  .footer-desc {
-    max-width: 38ch;
-    font-size: var(--text-sm);
-    line-height: 1.65;
-  }
-
-  .footer-title {
-    font-weight: 600;
-    font-size: var(--text-sm);
-    margin-bottom: 0.85rem;
-    color: var(--ink);
-  }
-
-  .footer-links {
-    list-style: none;
-    margin: 0;
-    padding: 0;
+  .footer-row, nav, .links, a {
     display: flex;
-    flex-direction: column;
-    gap: 0.55rem;
-  }
-
-  .footer-links a {
-    font-size: var(--text-sm);
-    color: var(--ink-muted);
-    transition: color 150ms var(--ease-out);
-  }
-
-  .footer-links a:hover {
-    color: var(--accent);
-  }
-
-  .footer-bottom {
-    display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-top: 1.5rem;
-  }
-
-  .beian-group {
-    display: flex;
     flex-wrap: wrap;
-    gap: 1.25rem;
   }
-
-  .beian-group a:hover {
-    color: var(--accent);
+  a { gap: 0.35rem; min-height: 40px; transition: color 160ms; }
+  a:hover { color: var(--accent-on-dark); }
+  .footer-row {
+    font-size: var(--text-sm);
+    gap: 0.75rem 1.2rem;
+    justify-content: space-between;
+    padding-block: 2.65rem;
   }
-
-  @media (max-width: 767px) {
-    .footer-grid {
-      grid-template-columns: 1fr;
-      gap: 2rem;
-    }
+  .footer-name :global(svg) {height:auto;width:34px;}
+  .footer-name {
+    color: var(--ink-on-dark);
+    gap: 0.65rem;
+    font-weight: 640;
+    letter-spacing: -0.03em;
+    font-size: var(--text-body);
+  }
+  nav, .links { gap: 0.5rem clamp(1rem, 2.4vw, 2.25rem); }
+  .footer-row + .footer-row {
+    padding-block: 1.2rem;
+    border-top: 1px solid var(--border-dark);
+  }
+  @media (max-width: 900px) {
+    .footer-row { padding-block: 1.5rem; }
+    nav { width:100%; gap:.1rem 1.15rem; }
+    .footer-row + .footer-row { padding-block: 0.9rem; }
+    .links { gap: 1rem; }
   }
 </style>

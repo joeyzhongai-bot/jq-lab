@@ -1,6 +1,6 @@
 ---
 title: 信号场与等高线实验
-summary: 响应指针移动的实时 Canvas 场线演算，支持等高波形、矢量流场与双频点阵三种视觉模式及 PNG 导出。
+summary: 移动指针，看等高波形、矢量流场和双频点阵怎么变化。调好密度与流速后，可以导出 PNG。
 publishedAt: 2026-12-15
 kind: Canvas 交互图形
 embedUrl: /experiments/signal-field/index.html

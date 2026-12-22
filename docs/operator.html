@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><title>运营手册 · 锦秋Lab</title><style>*{box-sizing:border-box}
+:root{--ink:#162135;--blue:#1c56b7;--muted:#52627a;--line:#dce3ef;--serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",serif;--soft:#f1f6fd;scroll-padding-top:28px}
+body{margin:0;color:var(--ink);background:white;font:17px/1.95 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;text-rendering:optimizeLegibility;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+.shell{max-width:1160px;padding-inline:40px;margin:auto}
+a{color:var(--blue);text-decoration:underline;text-decoration-color:#9fb9e7;text-underline-offset:4px}
+a:hover{color:#083c94;text-decoration-color:currentColor}
+a:focus-visible,summary:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid #165ac4;outline-offset:4px}
+header{border-bottom:1px solid var(--line)}
+.bar,.line,.brand,.bar nav,.summary{display:flex;align-items:center;justify-content:space-between;gap:1.25rem}
+.bar{height:78px}.bar a,.aside a,footer a{text-decoration:none}
+.brand{font-size:1.2rem;gap:.55rem;font-weight:650;white-space:nowrap;letter-spacing:-.02em}
+.brand svg{width:36px}
+.bar nav{gap:clamp(15px,3.6vw,3rem);font-size:.93rem}
+.bar nav a{color:var(--muted);line-height:2.8}
+.bar nav [aria-current]{color:var(--blue);font-weight:600}
+.mast{padding-block:4.5rem 3.4rem}
+.mast.primary{display:grid;align-items:center;grid-template-columns:54% 46%;padding-block:3.8rem 3.45rem}
+.mast img{display:block;width:100%;height:auto}
+.kicker{font-size:.875rem;color:var(--blue);font-weight:580;margin:0 0 1rem}
+.kicker span{margin-left:1.2em;color:var(--muted);font-weight:450}
+h1,h2,h3,p,ul,pre{margin:0}
+h1,h2{font-family:var(--serif);letter-spacing:-.035em;line-height:1.4;font-weight:650;text-wrap:pretty}
+h1{font-size:clamp(2.4rem,5vw,3.85rem);line-height:1.28}
+em{font-style:normal;color:var(--blue)}
+.lede{max-width:49rem;margin:1.25rem 0 0;color:var(--muted);line-height:1.9}
+.primary .lede{max-width:30em}
+strong{font-weight:620;color:var(--ink)}
+.page{display:grid;grid-template-columns:14.2rem minmax(0,43.8rem);justify-content:space-between;gap:3.6rem;border-top:1px solid var(--line)}
+.aside{align-self:start;position:sticky;top:1.2rem;padding-top:2.7rem;font-size:.88rem;max-height:92vh;overflow:auto}
+.aside summary{list-style:none;font-weight:600;margin-bottom:.7rem}
+.aside nav{display:grid;gap:2px}
+.aside a{display:flex;align-items:baseline;gap:.8rem;color:var(--muted);line-height:1.6;padding:.48rem 0}
+.aside a span,.unit,small,output{font-variant-numeric:tabular-nums}
+.aside a span{color:#7889a5;font-size:.74rem;letter-spacing:.04em}
+.aside a:hover,.aside [aria-current],.aside [aria-current] span{color:var(--blue);font-weight:570}
+summary,.print{cursor:pointer}
+.print{font:inherit;border:0;background:none;padding:.5rem 0;color:var(--blue);margin-top:1.5rem}
+main{min-width:0;padding-top:2.75rem}
+.intro{font:600 1.42rem/1.8 var(--serif);margin-bottom:2.7rem}
+section{padding:2.8rem 0 3.2rem;border-bottom:1px solid var(--line)}
+section:first-child{padding-top:0}
+.intro+section{border-top:1px solid var(--line)}
+h2{font-size:clamp(1.62rem,3vw,2.22rem)}
+.unit{font-size:.83rem;font-weight:660;color:var(--blue);letter-spacing:.06em;margin-bottom:.48rem;display:flex;align-items:center;gap:.7rem}
+.unit:after{content:"";width:36px;height:1px;background:#9eb9e4}
+h3{font-weight:620;font-size:1.22rem;line-height:1.5;margin-top:2rem}
+main p,main ul{color:#33425a;margin-top:1.15rem}
+h3+p{margin-top:.7rem}
+li+li{margin-top:.8rem}
+ul{padding-left:1.35em}
+li::marker{color:var(--blue)}
+blockquote{margin:1.35em 0 0;padding:.35em 0 .35em 1.25em;border-left:2px solid var(--blue);font:560 1.17rem/1.92 var(--serif)}
+blockquote p{margin:0}
+main details{border-top:1px solid var(--line);padding-block:.35rem}
+main details[open]{padding-bottom:1.5rem}
+main details:first-of-type{margin-top:1.7rem}
+summary::-webkit-details-marker{display:none}
+main summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;line-height:1.65;font-weight:595;padding:.9rem 0}
+main summary:after,.aside summary:after{content:'+';color:var(--blue);font-size:1.35rem;line-height:1;font-weight:400}
+main details[open] summary{color:var(--blue)}
+main details[open] summary:after,.aside details[open] summary:after{content:'−'}
+.aside summary:after{display:none}
+main details p{margin-top:.75rem}
+.trial{background:var(--soft);border-radius:16px;margin-top:2.1rem;padding:1.7rem 2rem}
+.trial label{display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:1rem;margin-top:1rem}
+.trial input{accent-color:var(--blue);margin:0;display:block;width:100%;height:38px;cursor:pointer}
+.trial small,footer{color:var(--muted);font-size:.86rem}
+.trial output{color:var(--blue);font-weight:600;white-space:nowrap}
+.summary{justify-content:flex-start;line-height:1.65;margin:.85rem 0;padding-top:1rem;border-top:1px solid #ccdbef}
+.summary strong{font:600 2.2rem/1.2 var(--serif);color:var(--blue)}
+code{font: .88em/1.6 "SFMono-Regular",Consolas,monospace;padding:.2em .28em;background:#eff4fa;border-radius:4px}
+pre{overflow-wrap:normal;overflow:auto;font-size:.95rem;background:#13243b;color:#eff5ff;margin:1.2rem 0;padding:1.1rem 1.3rem;border-radius:10px;line-height:1.7}
+pre code{padding:0;background:none}
+footer{margin:2rem 0 4rem}
+@media(max-width:1000px){.page{grid-template-columns:12.5rem minmax(0,1fr);gap:2.7rem}}
+@media(max-width:850px){
+ .shell{padding-inline:6vw}.page{display:block}.aside{position:static;max-height:none;padding:0;border-bottom:1px solid var(--line)}
+ .aside summary{padding:1rem 0;margin-bottom:0;display:flex;justify-content:space-between;align-items:center}.aside summary:after{display:block}
+ .aside nav{padding-bottom:1rem}.aside a{min-height:44px}.print{display:none}main{padding-top:2rem}
+ .mast.primary{padding-block:2.8rem;grid-template-columns:59% 41%}
+ .intro{font-size:1.25rem;margin-bottom:2rem}
+}
+@media(max-width:620px){
+ body{font-size:1rem;line-height:1.88}
+ .bar{height:auto;flex-direction:column;gap:.1rem;padding-top:.85rem}.brand{font-size:1.08rem}.brand svg{width:30px}
+ .bar nav{width:100%;gap:.3rem;justify-content:space-between;font-size:clamp(.75rem,3.55vw,.87rem)}.bar nav a{min-height:44px;text-align:center;line-height:44px}
+ .bar nav a[aria-current]{border-bottom:2px solid var(--blue)}
+ .mast.primary,.mast{display:block;padding-block:2.2rem 1.65rem}.mast.primary{position:relative}
+ .mast img{width:75%;max-width:290px;margin:.55rem auto 0}
+ h1{font-size:clamp(1.93rem,8.2vw,2.9rem)}
+ .kicker{font-size:.805rem;margin-bottom:.85rem}.kicker span{margin-left:.9em}
+ .lede{margin-top:.85rem}
+ h3{font-size:1.1rem;margin-top:1.45rem}
+ .trial{padding:1.2rem}.trial label{font-size:.925rem}.summary{gap:.85rem}.summary strong{font-size:1.85rem}
+ section{padding-block:2rem 2.35rem}
+ pre{font-size:.87rem;padding:.86rem}
+ footer{margin-block:1.65rem 3rem}
+}
+@media print{
+ @page{size:A4;margin:18mm}
+ body{font-size:10.5pt;line-height:1.7}.bar nav,.aside,footer,.trial{display:none!important}
+ .bar{height:45px}.shell{padding-inline:0}.mast,.mast.primary{padding:1.55rem 0}.mast img{max-width:260px}
+ .page{display:block}main{padding-top:1.5rem}
+ section{padding:1.35rem 0 1.65rem}
+ h1{font-size:25pt}h2{font-size:18pt}h3{font-size:13pt}
+ h2,h3,.unit,summary{break-after:avoid}blockquote,main details,pre{break-inside:avoid}
+ a{color:inherit;text-decoration:none}pre,code{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f5f8;color:var(--ink)}
+}
+</style></head>
+<body id="top">
+<header><div class="shell bar"><a href="#top" class="brand"><svg width="39" height="23" viewBox="0 0 48 28" fill="none" stroke="currentColor" stroke-width="3.7" aria-hidden="true">
+  <path d="M4.08 13l11.48 6.625M12.5 4.58l6.625 11.476M24 1.5v13.25M35.5 4.58l-6.625 11.476M43.92 13l-11.48 6.625M1 24.5h13.25"/>
+  <path d="M22 24.5h25" stroke="#00bec6"/>
+</svg>锦秋Lab</a><nav aria-label="阅读指南"><a href="community.html">社区方案</a><a aria-current="page" href="operator.html">首期运营</a><a href="operations.html">每月见面</a><a href="deploy.html">上线与恢复</a></nav></div></header>
+<div class="shell mast ">
+  <div><p class="kicker">首期运营</p><h1>运营手册</h1><div class="lede"><p>核心动作只有一件事：<strong>每月办好一场 30 到 40 人的跨行业分享会，把现场最有价值的判断记成一页纪要，对值得深聊的人会后跟进与牵线。</strong> 同时保持内容结构干净，让访客和个人 Agent 都能直接读懂。</p></div></div>
+  
+</div>
+<div class="shell page">
+  <div class="aside"><details id="toc" open><summary>目录</summary><nav aria-label="章节"><a href="#part-1"><span>01</span>开门之前</a><a href="#part-2"><span>02</span>筹备一场 30–40 人的分享会</a><a href="#part-3"><span>03</span>现场与会后</a><a href="#part-4"><span>04</span>保持网站 Agent 可读与 A2A 就绪</a></nav></details>
+    <button class="print" type="button">打印或存为 PDF</button></div>
+  <main>
+    <section id="part-1"><div class="unit">01</div><h2>开门之前</h2><p>用手机打开首页，用电脑打开同一套站点的 <code>/desk/</code>。正式站需要管理密钥；本机演示只在电脑回环地址提供入口，数据与正式站隔离。</p></section><section id="part-2"><div class="unit">02</div><h2>筹备一场 30–40 人的分享会</h2><ol>
+<li><strong>定一个有分歧的好话题</strong>：选正在发生、靠单个行业看不全的问题（例如“AI 进了实验室，科研里哪一步最先变？”“具身智能卡在数据、硬件还是场景？”）。</li>
+<li><strong>请 3 到 4 位分享者</strong>：尽量凑齐做技术、一线用、做生意三种视角。提前对齐规则——每人 15 到 20 分钟，只讲亲手做过、有自己判断的事，不讲行业综述、不推销产品。</li>
+<li><strong>发布报名</strong>：在工作台「运营 → 每月安排」填写时间、城市、话题和简介并开放报名。首页「出来碰面」会自动同步最新场次。</li>
+<li><strong>看报名区分度挑人</strong>：报名必填「你在做什么、为什么对这个话题感兴趣」，并支持选填「推荐你来的朋友，或一个能代表你做过的事的链接（论文 / GitHub / 产品 / 作品）」。主持人结合经历深度、代表作与背景多样性确认 30 到 40 位席位，确认后对方才能看到具体地址和当期群入口。</li>
+</ol></section><section id="part-3"><div class="unit">03</div><h2>现场与会后</h2><ul>
+<li><strong>现场节奏</strong>：3 到 4 位分享者各讲 15 到 20 分钟，后面留 1 个多小时自由交流（未必带晚饭，按场次灵活安排茶歇或轻食）。</li>
+<li><strong>标记值得深聊的人</strong>：主持人和锦秋投资团队在现场留意谁的判断站得住、谁和谁在问答和自由交流时聊得特别投机，在工作台随手记下一句观察并勾选「值得再单独聊聊」。</li>
+<li><strong>发一页碰撞纪要</strong>：会后整理一页纪要——这场讲了哪几个判断、争得最凶的是什么、还有哪些悬而未决的问题。先发给到场的人，脱敏并征得同意后，在工作台「发布」发到「一些观察」。</li>
+<li><strong>会后一对一跟进与牵线</strong>：在工作台「运营 → 一对一深聊」对标记过的人发出单独约谈邀请，或帮互补的两个人私下牵线，把每次现场的高密度碰撞沉淀为长期连接。</li>
+</ul></section><section id="part-4"><div class="unit">04</div><h2>保持网站 Agent 可读与 A2A 就绪</h2><ul>
+<li><strong>发纪要、文章或视频时写清简介和首段</strong>：点工作台「发布」，个人 Agent 会通过 <code>/api/lab/briefing</code> 读到标题、简介、正文首段和活动信息。</li>
+<li><strong>检查公开入口</strong>：网站自带 <code>/llms.txt</code>、<code>/.well-known/agent-card.json</code>、<code>/profile.json</code>、<code>/skills/jinqiu-lab-reader/SKILL.md</code> 和 <code>/network.md</code>。只读无需密钥；未来启用更多 A2A 互问时，成员可在 <code>/me/#network</code> 生成 24 小时临时授权，每条草稿都需本人确认才发送。</li>
+<li><strong>日常收件与备份</strong>：定期查看工作台「来信」，并按<a href="deploy.html">上线与恢复</a>保持定时备份。</li>
+</ul></section>
+    <footer class="line"><a href="#top">回到开头 ↑</a><span>首期运营 · 锦秋Lab</span></footer>
+  </main>
+</div>
+<script>(() => {
+  const id=v=>document.getElementById(v);
+  const toc=id('toc');
+  const narrow=matchMedia('(max-width:850px)');
+  const layout=()=>{toc.open=!narrow.matches;};
+  layout();narrow.addEventListener('change',layout);
+  document.querySelector('.print').addEventListener('click',()=>window.print());
+  let folded=[];
+  addEventListener('beforeprint',()=>{
+    folded=Array.from(document.querySelectorAll('main details:not([open])'));
+    folded.forEach(el=>el.open=true);
+  });
+  addEventListener('afterprint',()=>folded.forEach(el=>el.open=false));
+  const sections=Array.from(document.querySelectorAll('main section'));
+  const links=[...toc.querySelectorAll('a')];
+  let queued=false;
+  function progress() {
+    const active=sections.findLastIndex(section=>section.getBoundingClientRect().top<innerHeight*.37);
+    links.forEach((link,i)=>{if(i===active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});
+    queued=false;
+  }
+  progress();
+  addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(progress);}},{passive:true});
+  const total=id('total'),repeat=id('repeat');
+  if(!total)return;
+  function counts() {
+    const n=Number(total.value);
+    repeat.max=String(n);repeat.disabled=n===0;
+    const m=Math.min(Number(repeat.value),n);
+    id('share').textContent=(n*10)+'%';
+    id('total-label').textContent=n+' 对';
+    id('repeat-label').textContent=m+' 对';
+    id('conclusion').textContent=n<3?'先停下招新，问问哪几次介绍没帮上忙。':n<4?'继续做同一类题，看看下次能不能多回来一对。':m<2?'先问问做过一次的人，为什么没打算再合作。':'可以小范围试第二道题。';
+  }
+  total.addEventListener('input',counts);
+  repeat.addEventListener('input',counts);
+  counts();
+})();
+</script></body></html>

@@ -1,5 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
+import Arrow from '../../components/Arrow.astro';
+import TitleText from '../../components/TitleText.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { formatDate, sortByDateDesc } from '../../utils/content';
 
@@ -21,35 +23,39 @@ const aspectClass =
       : 'is-wide';
 ---
 
-<BaseLayout title={entry.data.title} description={entry.data.summary} darkHeader={true}>
+<BaseLayout
+  title={entry.data.title}
+  description={entry.data.summary}
+  darkHeader={true}
+  darkBody={true}
+>
   <section class="band-dark lab-detail">
     <div class="container">
       <header class="lab-detail-head">
-        <p class="meta-line">
+        <h1 class="page-h1 lab-detail-title"><TitleText title={entry.data.title} /></h1>
+        <p class="lab-detail-summary text-muted">{entry.data.summary}</p>
+        <p class="meta-line lab-detail-meta">
           <a href="/lab/" class="back-link">互动实验</a> · {entry.data.kind} ·{' '}
           {formatDate(entry.data.publishedAt)}
           {entry.data.status ? ` · ${entry.data.status}` : ''}
         </p>
-        <h1 class="page-h1 lab-detail-title">{entry.data.title}</h1>
-        <p class="lab-detail-summary text-muted">{entry.data.summary}</p>
       </header>
 
       {
         entry.data.embedUrl && (
           <div class="sandbox-wrapper" data-sandbox-stage>
             <div class="sandbox-toolbar">
-              <span class="meta-line">独立沙盒运行中</span>
               <div class="sandbox-actions">
-                <button type="button" class="btn-subtle" data-fullscreen-btn>
-                  全屏演示
+                <button type="button" class="expand" data-fullscreen-btn>
+                  全屏
                 </button>
                 <a
                   href={entry.data.embedUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="btn-primary"
+                  class="new-tab"
                 >
-                  新标签页打开
+                  新窗口打开 <Arrow angle={-45} size={15} />
                 </a>
               </div>
             </div>
@@ -88,54 +94,71 @@ const aspectClass =
 
 <style>
   .lab-detail {
-    padding-top: clamp(2.5rem, 5vw, 4rem);
+    padding-top: clamp(2.75rem, 5.5vw, 4.5rem);
   }
 
   .lab-detail-head {
-    padding-bottom: 2rem;
-    border-bottom: 1px solid var(--border-dark-strong);
-    max-width: 72ch;
+    max-width: 65ch;
+  }
+
+  .lab-detail-summary {
+    margin-top: 0.9rem;
+  }
+
+  .lab-detail-meta {
+    margin-top: 1.05rem;
   }
 
   .back-link:hover {
     color: var(--accent-on-dark);
   }
 
-  .lab-detail-title {
-    margin-top: 0.75rem;
-  }
-
-  .lab-detail-summary {
-    margin-top: 0.85rem;
-  }
-
   .sandbox-wrapper {
-    margin-top: 2rem;
-    border: 1px solid var(--border-dark-strong);
-    background-color: #0B0D0F;
+    margin-top: 1.4rem;
+  }
+
+  .sandbox-wrapper:fullscreen {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    background: var(--bg-ink);
+  }
+
+  .sandbox-wrapper:fullscreen .sandbox-frame {
+    aspect-ratio: auto;
+    width: 100%;
+    min-height: 0;
+    flex: 1;
+    border-radius: 0;
   }
 
   .sandbox-toolbar {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.85rem 1.15rem;
-    border-bottom: 1px solid var(--border-dark);
-    background-color: var(--bg-ink-elevated);
+    justify-content: flex-end;
+    padding-bottom: 0.45rem;
   }
-
-  .sandbox-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem;
+  .sandbox-wrapper:fullscreen .sandbox-toolbar { padding: 0.2rem 1.25rem; }
+  .sandbox-actions { display: flex; align-items: center; gap: 1.5rem; }
+  .expand, .new-tab {
+    padding: 0;
+    font-size: var(--text-sm);
+    color: var(--ink-muted-on-dark);
+    border: 0;
+    background: none;
+    cursor: pointer;
+    line-height: 42px;
   }
+  .new-tab { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .expand:hover, .new-tab:hover { color: var(--accent-on-dark); }
 
   .sandbox-frame {
     width: 100%;
-    background-color: #0B0D0F;
+    background-color: #06080C;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-dark);
+    overflow: hidden;
   }
 
   .sandbox-frame.is-wide {
@@ -168,6 +191,7 @@ const aspectClass =
   }
 
   @media (max-width: 767px) {
+    .sandbox-wrapper { margin-top: 0.75rem; }
     .sandbox-frame.is-wide,
     .sandbox-frame.is-four-three {
       aspect-ratio: auto;
@@ -182,12 +206,17 @@ const aspectClass =
   const fsBtn = stage?.querySelector<HTMLButtonElement>('[data-fullscreen-btn]');
 
   if (stage && fsBtn) {
-    fsBtn.addEventListener('click', () => {
-      if (document.fullscreenElement) {
-        document.exitFullscreen().catch(() => {});
-      } else {
-        stage.requestFullscreen?.().catch(() => {});
+    fsBtn.hidden = !document.fullscreenEnabled;
+    fsBtn.addEventListener('click', async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await stage.requestFullscreen();
+      } catch {
+        fsBtn.hidden = true;
       }
+    });
+    document.addEventListener('fullscreenchange', () => {
+      fsBtn.textContent = document.fullscreenElement ? '退出全屏' : '全屏';
     });
   }
 </script>

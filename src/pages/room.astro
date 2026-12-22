@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/lab.css';
+---
+<BaseLayout title="私下交流">
+  <div id="private-room" class="lab page narrow"><noscript>请开启 JavaScript 查看你的私聊。</noscript></div>
+</BaseLayout>
+<script>
+  import { mountRoom } from '../lib/room';
+  mountRoom();
+</script>

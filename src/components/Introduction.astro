@@ -1,0 +1,199 @@
+---
+import Arrow from './Arrow.astro';
+import { siteConfig } from '../site.config';
+---
+
+<section class="container letters" id="write" aria-labelledby="write-title">
+  <div class="guide">
+    <h2 id="write-title">写给锦秋Lab</h2>
+    <p>发个作品链接，或说说你想认识谁。还在读书、没开公司、不打算融资，也欢迎来信。</p>
+    <div class="share" hidden>
+      <button type="button" class="copy" aria-live="polite">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+          <path d="M10 13.5a5 5 0 0 0 7.4.4l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7M14 10.5a5 5 0 0 0-7.4-.4l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7"/>
+        </svg>
+        <span>复制邀请链接</span>
+      </button>
+      <input type="text" readonly aria-label="邀请链接" data-link={siteConfig.community.href} hidden />
+    </div>
+  </div>
+
+  <div class="recipient">
+    <form method="post" action="/api/talk/introduce" hidden>
+      <label for="letter">最近在做什么？</label>
+      <textarea id="letter" name="letter" rows="4" minlength="5" maxlength="2000" required
+        placeholder="一句话介绍你的项目，或贴一个作品链接。"></textarea>
+      <div class="sender">
+        <label>怎么称呼你<input autocomplete="name" name="name" type="text" required maxlength="60" /></label>
+        <label>联系邮箱<input autocomplete="email" name="email" type="email" required maxlength="254" /></label>
+      </div>
+      <label class="consent">
+        <input type="checkbox" name="consent" required />
+        <span>我同意本站保存来信、称呼和邮箱 <span data-keep></span> 天，仅用于项目交流或回复来信。来信不公开，请勿填写机密或他人隐私。</span>
+      </label>
+      <button class="send" type="submit"><span>发给锦秋Lab</span><Arrow /></button>
+    </form>
+    <p class="state" role="status" tabindex="-1">在线收信尚未开放。</p>
+    <button type="button" class="retry" hidden>重新连接 <Arrow /></button>
+  </div>
+</section>
+
+<style>
+  .letters {
+    display: grid;
+    grid-template-columns: 0.83fr 1.17fr;
+    align-items: start;
+    gap: 9%;
+    padding-block: var(--section-pad);
+    scroll-margin-top: -1rem;
+  }
+  /* Keep the addressable section tall enough while the same-origin service is connecting. */
+  .letters:target {
+    min-height: min(690px, calc(100svh - var(--header-height)));
+    align-content: start;
+  }
+  .guide { max-width: 24em; }
+  h2 { margin-bottom: 1.5rem; font: 650 var(--text-heading)/1.4 var(--font-serif); }
+  p { color: #c5c9ce; line-height: 1.88; text-wrap: pretty; }
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0;
+    min-height: 44px;
+    color: #ebc59a;
+    font-size: var(--text-sm);
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  button:hover { color: var(--ink-on-dark); }
+  .share { margin-top: 1rem; }
+  .recipient { min-width: 0; }
+  .sender { display: grid; grid-template-columns: 0.86fr 1.14fr; gap: 1.25rem; margin-block: 1.1rem 1.35rem; }
+  label { min-width: 0; font-size: var(--text-sm); line-height: 1.7; color: #e8e6e1; }
+  textarea, input:not([type="checkbox"]) {
+    padding: 0.72rem 0.9rem;
+    background: #131518;
+    border: 1px solid var(--border-dark-strong);
+    border-radius: var(--radius-sm);
+    color: var(--ink-on-dark);
+    width: 100%;
+    font: 400 var(--text-body)/1.7 var(--font-sans);
+    margin-top: 0.52rem;
+  }
+  textarea { display: block; resize: vertical; min-height: 7.5em; }
+  textarea::placeholder { color: #969fa8; }
+  .consent { color: #b8bec5; display: flex; align-items: flex-start; gap: 0.65rem; cursor: pointer; }
+  input[type="checkbox"] { width: 17px; height: 17px; flex: none; margin: 0.18rem 0 0; accent-color: #efcba4; color-scheme: dark; }
+  .send {
+    font-weight: 560;
+    border-radius: 2rem;
+    background: var(--ink-on-dark);
+    color: var(--bg-ink);
+    padding: 0.65rem 1.35rem;
+    gap: 0.95rem;
+    margin-top: 1.4rem;
+    transition: background-color 180ms;
+  }
+  .send:hover { background: #f7dcbd; color: var(--bg-ink); }
+  .send:disabled { cursor: progress; opacity: 0.7; }
+  .state:not(:empty) { color: #efcfac; }
+  form:not([hidden]) + .state:not(:empty) { margin-top: 1rem; font-size: var(--text-sm); }
+  [hidden] { display: none; }
+  @media (max-width: 1040px) {
+    .letters { grid-template-columns: 0.93fr 1.07fr; gap: 6%; }
+  }
+  @media (max-width: 800px) {
+    .letters { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; max-width: calc(36rem + 2 * var(--gutter)); padding-block: 1.5rem 2.7rem; }
+    .guide { max-width: none; display: grid; grid-template-columns: 1fr auto; gap: .5rem; align-items: center; }
+    h2 { margin-bottom: 0; white-space: nowrap; }
+    .share { margin: 0; grid-area: 1/2; }
+    .guide p { grid-column: 1 / -1; font-size: .94rem; line-height: 1.75; }
+    .guide:has(input:not([hidden])) { display: block; }
+    .send { width: 100%; justify-content: center; }
+    .sender { margin-block: .85rem; }
+    .letters textarea { min-height: 6em; height: 7em; }
+  }
+  @media (max-width: 520px) { .sender { grid-template-columns: 1fr; gap: 0.85rem; } }
+</style>
+
+<script>
+  const section = document.querySelector<HTMLElement>('#write')!;
+  const form = section.querySelector('form')!;
+  const submit = form.querySelector('button')!;
+  const status = section.querySelector<HTMLElement>('.state')!;
+  const retry = section.querySelector<HTMLButtonElement>('.retry')!;
+  const share = section.querySelector<HTMLElement>('.share')!;
+  const copy = share.querySelector('button')!;
+  const link = share.querySelector('input')!;
+
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  if (local) copy.querySelector('span')!.textContent = '复制本机预览链接';
+  link.value = new URL(link.dataset.link!, location.origin).href;
+  share.hidden = false;
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(link.value);
+      copy.querySelector('span')!.textContent = local ? '已复制本机链接' : '已复制邀请链接';
+      link.hidden = true;
+    } catch {
+      link.hidden = false;
+      link.select();
+      copy.querySelector('span')!.textContent = '请手动复制下方链接';
+    }
+  });
+
+  const options: RequestInit = { cache: 'no-store', credentials: 'omit', redirect: 'error' };
+  async function connect() {
+    retry.hidden = true;
+    status.textContent = '正在连接收件箱…';
+    try {
+      const response = await fetch('/api/talk/status', { ...options, signal: AbortSignal.timeout(8000) });
+      const config = await response.json();
+      if (!response.ok || !config.introductions || !Number.isInteger(config.retentionDays)) throw Error();
+      form.querySelector('[data-keep]')!.textContent = String(config.retentionDays);
+      status.textContent = '';
+      form.hidden = false;
+    } catch {
+      status.textContent = '暂时无法在线收信，请稍后再试。';
+      retry.hidden = false;
+    }
+  }
+  retry.addEventListener('click', connect);
+  connect();
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (submit.disabled || form.hidden) return;
+    const fields = new FormData(form);
+    const body = {
+      name: fields.get('name'), email: fields.get('email'),
+      letter: fields.get('letter'), consent: fields.has('consent'),
+    };
+    const controls = form.querySelectorAll<HTMLInputElement | HTMLButtonElement | HTMLTextAreaElement>('button,input,textarea');
+    controls.forEach(control => control.disabled = true);
+    status.textContent = '';
+    submit.querySelector('span')!.textContent = '投递中…';
+    try {
+      const response = await fetch(form.action, {
+        ...options, method: 'POST', signal: AbortSignal.timeout(15000),
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      });
+      const result = await response.json();
+      if (response.ok && result.received === true) {
+        form.reset();
+        form.hidden = true;
+        status.textContent = '来信已送达锦秋Lab，只有主持人能看到。谢谢你分享自己的故事。';
+      } else {
+        status.textContent = result.error || '暂时无法收信，请稍后重试。';
+      }
+    } catch {
+      status.textContent = '暂时无法确认是否收到。信还留在这里，请稍后重试。';
+    } finally {
+      controls.forEach(control => control.disabled = false);
+      submit.querySelector('span')!.textContent = '发给锦秋Lab';
+      status.focus();
+    }
+  });
+</script>

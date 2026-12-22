@@ -1,115 +1,111 @@
 ---
+import { brandName } from '../../utils/brand.mjs';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Arrow from '../../components/Arrow.astro';
 import { formatDate, sortByDateDesc } from '../../utils/content';
 
 const videos = sortByDateDesc(await getCollection('videos'));
+const works = videos.filter(v => !v.data.demo);
+
 ---
 
-<BaseLayout title="视频" description="个人制作的短视频、技术演示与影像拆解。">
-  <section class="band-stone videos-section">
-    <div class="container">
-      <div class="videos-head">
-        <h1 class="page-h1">视频</h1>
-        <p class="videos-desc text-muted">
-          短视频切片、系统拆解与产品演示。支持本地 MP4、国内对象存储直链、Bilibili 嵌入及外部平台跳转。
-        </p>
-      </div>
-
-      <div class="videos-grid">
-        {
-          videos.map((video) => (
-            <article class="video-card">
-              <a href={`/videos/${video.id}/`} class="video-poster-link">
-                <div class:list={['video-poster-frame', video.data.aspect === '9:16' ? 'is-vertical' : 'is-wide']}>
-                  <img src={video.data.poster} alt={video.data.title} loading="lazy" />
-                </div>
-              </a>
-              <p class="meta-line video-meta">
-                {video.data.aspect} · {video.data.duration} · {formatDate(video.data.publishedAt)}
-              </p>
-              <h2 class="video-title">
-                <a href={`/videos/${video.id}/`}>{video.data.title}</a>
-              </h2>
-              <p class="text-muted video-summary">{video.data.summary}</p>
-            </article>
-          ))
-        }
-      </div>
+<BaseLayout title="视频" description={brandName+' 的行业观察、创业者交流和互动实验短片。'}>
+  <section class="container films">
+    <h1 class="page-h1">视频</h1>
+    {!works.length && <p class="text-muted">还没有发布视频。</p>}
+    <div class="upload-list" hidden></div>
+    <div class="gallery">
+      {works.map(({ data, id }) => (
+        <article>
+          <div class:list={['still', { portrait: data.aspect === '9:16' }]}>
+            {data.videoType === 'mp4' && data.src && (
+              <video hidden controls playsinline preload="none" poster={data.poster} aria-label={data.title}>
+                <source src={data.src} type="video/mp4" />
+              </video>
+            )}
+            <a href={`/videos/${id}/`} aria-label={`播放《${data.title}》`} data-play>
+              <img src={data.poster} alt="" />
+              <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M7 4v16l13-8Z"/></svg></span>
+            </a>
+          </div>
+          <h2><a href={`/videos/${id}/`}>{data.title} <Arrow angle={-45} /></a></h2>
+          <p class="meta-line">{data.duration} · {formatDate(data.publishedAt)}</p>
+        </article>
+      ))}
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .videos-section {
-    padding-top: clamp(2.5rem, 5vw, 4rem);
-    border-top: 0;
-  }
-
-  .videos-head {
-    padding-bottom: 2rem;
-    border-bottom: 1px solid var(--border-strong);
-  }
-
-  .videos-desc {
-    margin-top: 0.75rem;
-    max-width: 58ch;
-  }
-
-  .videos-grid {
+  .upload-list :global(a) { display:block; padding:1rem 0; color:var(--accent); border-bottom:1px solid var(--border); }
+  .upload-list { margin-top:2rem; }
+  .films { padding-block: clamp(2.75rem, 5.5vw, 4.5rem) var(--section-pad); }
+  .films > p { margin-top: 0.9rem; color: var(--ink-muted); }
+  .gallery {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 3rem 2.5rem;
-    padding-top: 2.5rem;
+    gap: clamp(1.75rem, 4vw, 3.75rem);
+    margin-top: 2.5rem;
   }
-
-  .video-poster-link {
-    display: block;
-    background-color: var(--bg-ink);
-    border: 1px solid var(--border-strong);
+  .gallery article:only-child { grid-column: 1 / -1; max-width: 875px; }
+  .still {
+    position: relative;
+    aspect-ratio: 16/9;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background-color: #060707;
   }
-
-  .video-poster-frame {
-    width: 100%;
-    aspect-ratio: 16 / 9;
+  .play { position: absolute; display: grid; place-items: center; left: 50%; top: 50%; transform: translate(-50%,-50%); color: var(--accent); background: #ffffffed; width: clamp(48px,5vw,66px); aspect-ratio: 1; border-radius: 50%; }
+  .still :is(a,video):not([hidden]) { display: block; height: 100%; width: 100%; }
+  .still [hidden] { display: none; }
+  .still img { width: 100%; height: 100%; object-fit: contain; transition: transform 230ms var(--ease-out); }
+  a:hover img { transform: scale(1.018); }
+  h2 { font-size: var(--text-body); font-weight: 550; }
+  h2 a {
     display: flex;
     align-items: center;
-    justify-content: center;
-    overflow: hidden;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding: 1rem 0 0.5rem;
+    line-height: 1.5;
+    transition: color 160ms;
   }
-
-  .video-poster-frame.is-wide img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .video-poster-frame.is-vertical img {
-    height: 100%;
-    width: auto;
-    object-fit: contain;
-  }
-
-  .video-meta {
-    margin-top: 1rem;
-  }
-
-  .video-title {
-    margin-top: 0.35rem;
-  }
-
-  .video-title a:hover {
-    color: var(--accent);
-  }
-
-  .video-summary {
-    margin-top: 0.5rem;
-    max-width: 52ch;
-  }
-
-  @media (max-width: 767px) {
-    .videos-grid {
-      grid-template-columns: 1fr;
-    }
+  h2 :global(svg) { flex: none; }
+  h2 a:hover { color: var(--accent); }
+  .meta-line { color: var(--ink-muted); }
+  @media (max-width: 800px) {
+    .gallery { grid-template-columns: 1fr; }
+    .gallery .portrait { aspect-ratio: 9/16; max-width: 285px; margin-inline: auto; }
   }
 </style>
+
+<script>
+  import { api,storyUrl,type Story } from '../../lib/lab';
+  api<{stories:Story[]}>('stories').then(({stories})=>{
+    const node=document.querySelector<HTMLElement>('.upload-list')!;
+    for (const s of stories.filter(s=>s.kind==='视频')) {
+      const link=document.createElement('a');
+      link.href=storyUrl(s.id);link.textContent='播放 · '+s.title+' ↗';node.append(link);
+    }
+    node.hidden=!node.childElementCount;
+  }).catch(()=>{});
+  const players = document.querySelectorAll<HTMLVideoElement>('.gallery video');
+  for (const video of players) {
+    const poster = video.parentElement!.querySelector<HTMLAnchorElement>('[data-play]')!;
+    poster.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      event.preventDefault();
+      poster.hidden = true;
+      video.hidden = false;
+      video.focus({ preventScroll: true });
+      video.play().catch(() => {
+        // Native controls still work if the browser requires a second gesture.
+        if (video.error) { video.hidden = true; poster.hidden = false; location.assign(poster.href); }
+      });
+    });
+    video.addEventListener('play', () => {
+      for (const other of players) if (other !== video) other.pause();
+    });
+  }
+</script>

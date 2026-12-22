@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><title>每月见一次，散场后约谁？ · 锦秋Lab</title><style>*{box-sizing:border-box}
+:root{--ink:#162135;--blue:#1c56b7;--muted:#52627a;--line:#dce3ef;--serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",serif;--soft:#f1f6fd;scroll-padding-top:28px}
+body{margin:0;color:var(--ink);background:white;font:17px/1.95 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;text-rendering:optimizeLegibility;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+.shell{max-width:1160px;padding-inline:40px;margin:auto}
+a{color:var(--blue);text-decoration:underline;text-decoration-color:#9fb9e7;text-underline-offset:4px}
+a:hover{color:#083c94;text-decoration-color:currentColor}
+a:focus-visible,summary:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid #165ac4;outline-offset:4px}
+header{border-bottom:1px solid var(--line)}
+.bar,.line,.brand,.bar nav,.summary{display:flex;align-items:center;justify-content:space-between;gap:1.25rem}
+.bar{height:78px}.bar a,.aside a,footer a{text-decoration:none}
+.brand{font-size:1.2rem;gap:.55rem;font-weight:650;white-space:nowrap;letter-spacing:-.02em}
+.brand svg{width:36px}
+.bar nav{gap:clamp(15px,3.6vw,3rem);font-size:.93rem}
+.bar nav a{color:var(--muted);line-height:2.8}
+.bar nav [aria-current]{color:var(--blue);font-weight:600}
+.mast{padding-block:4.5rem 3.4rem}
+.mast.primary{display:grid;align-items:center;grid-template-columns:54% 46%;padding-block:3.8rem 3.45rem}
+.mast img{display:block;width:100%;height:auto}
+.kicker{font-size:.875rem;color:var(--blue);font-weight:580;margin:0 0 1rem}
+.kicker span{margin-left:1.2em;color:var(--muted);font-weight:450}
+h1,h2,h3,p,ul,pre{margin:0}
+h1,h2{font-family:var(--serif);letter-spacing:-.035em;line-height:1.4;font-weight:650;text-wrap:pretty}
+h1{font-size:clamp(2.4rem,5vw,3.85rem);line-height:1.28}
+em{font-style:normal;color:var(--blue)}
+.lede{max-width:49rem;margin:1.25rem 0 0;color:var(--muted);line-height:1.9}
+.primary .lede{max-width:30em}
+strong{font-weight:620;color:var(--ink)}
+.page{display:grid;grid-template-columns:14.2rem minmax(0,43.8rem);justify-content:space-between;gap:3.6rem;border-top:1px solid var(--line)}
+.aside{align-self:start;position:sticky;top:1.2rem;padding-top:2.7rem;font-size:.88rem;max-height:92vh;overflow:auto}
+.aside summary{list-style:none;font-weight:600;margin-bottom:.7rem}
+.aside nav{display:grid;gap:2px}
+.aside a{display:flex;align-items:baseline;gap:.8rem;color:var(--muted);line-height:1.6;padding:.48rem 0}
+.aside a span,.unit,small,output{font-variant-numeric:tabular-nums}
+.aside a span{color:#7889a5;font-size:.74rem;letter-spacing:.04em}
+.aside a:hover,.aside [aria-current],.aside [aria-current] span{color:var(--blue);font-weight:570}
+summary,.print{cursor:pointer}
+.print{font:inherit;border:0;background:none;padding:.5rem 0;color:var(--blue);margin-top:1.5rem}
+main{min-width:0;padding-top:2.75rem}
+.intro{font:600 1.42rem/1.8 var(--serif);margin-bottom:2.7rem}
+section{padding:2.8rem 0 3.2rem;border-bottom:1px solid var(--line)}
+section:first-child{padding-top:0}
+.intro+section{border-top:1px solid var(--line)}
+h2{font-size:clamp(1.62rem,3vw,2.22rem)}
+.unit{font-size:.83rem;font-weight:660;color:var(--blue);letter-spacing:.06em;margin-bottom:.48rem;display:flex;align-items:center;gap:.7rem}
+.unit:after{content:"";width:36px;height:1px;background:#9eb9e4}
+h3{font-weight:620;font-size:1.22rem;line-height:1.5;margin-top:2rem}
+main p,main ul{color:#33425a;margin-top:1.15rem}
+h3+p{margin-top:.7rem}
+li+li{margin-top:.8rem}
+ul{padding-left:1.35em}
+li::marker{color:var(--blue)}
+blockquote{margin:1.35em 0 0;padding:.35em 0 .35em 1.25em;border-left:2px solid var(--blue);font:560 1.17rem/1.92 var(--serif)}
+blockquote p{margin:0}
+main details{border-top:1px solid var(--line);padding-block:.35rem}
+main details[open]{padding-bottom:1.5rem}
+main details:first-of-type{margin-top:1.7rem}
+summary::-webkit-details-marker{display:none}
+main summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;line-height:1.65;font-weight:595;padding:.9rem 0}
+main summary:after,.aside summary:after{content:'+';color:var(--blue);font-size:1.35rem;line-height:1;font-weight:400}
+main details[open] summary{color:var(--blue)}
+main details[open] summary:after,.aside details[open] summary:after{content:'−'}
+.aside summary:after{display:none}
+main details p{margin-top:.75rem}
+.trial{background:var(--soft);border-radius:16px;margin-top:2.1rem;padding:1.7rem 2rem}
+.trial label{display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:1rem;margin-top:1rem}
+.trial input{accent-color:var(--blue);margin:0;display:block;width:100%;height:38px;cursor:pointer}
+.trial small,footer{color:var(--muted);font-size:.86rem}
+.trial output{color:var(--blue);font-weight:600;white-space:nowrap}
+.summary{justify-content:flex-start;line-height:1.65;margin:.85rem 0;padding-top:1rem;border-top:1px solid #ccdbef}
+.summary strong{font:600 2.2rem/1.2 var(--serif);color:var(--blue)}
+code{font: .88em/1.6 "SFMono-Regular",Consolas,monospace;padding:.2em .28em;background:#eff4fa;border-radius:4px}
+pre{overflow-wrap:normal;overflow:auto;font-size:.95rem;background:#13243b;color:#eff5ff;margin:1.2rem 0;padding:1.1rem 1.3rem;border-radius:10px;line-height:1.7}
+pre code{padding:0;background:none}
+footer{margin:2rem 0 4rem}
+@media(max-width:1000px){.page{grid-template-columns:12.5rem minmax(0,1fr);gap:2.7rem}}
+@media(max-width:850px){
+ .shell{padding-inline:6vw}.page{display:block}.aside{position:static;max-height:none;padding:0;border-bottom:1px solid var(--line)}
+ .aside summary{padding:1rem 0;margin-bottom:0;display:flex;justify-content:space-between;align-items:center}.aside summary:after{display:block}
+ .aside nav{padding-bottom:1rem}.aside a{min-height:44px}.print{display:none}main{padding-top:2rem}
+ .mast.primary{padding-block:2.8rem;grid-template-columns:59% 41%}
+ .intro{font-size:1.25rem;margin-bottom:2rem}
+}
+@media(max-width:620px){
+ body{font-size:1rem;line-height:1.88}
+ .bar{height:auto;flex-direction:column;gap:.1rem;padding-top:.85rem}.brand{font-size:1.08rem}.brand svg{width:30px}
+ .bar nav{width:100%;gap:.3rem;justify-content:space-between;font-size:clamp(.75rem,3.55vw,.87rem)}.bar nav a{min-height:44px;text-align:center;line-height:44px}
+ .bar nav a[aria-current]{border-bottom:2px solid var(--blue)}
+ .mast.primary,.mast{display:block;padding-block:2.2rem 1.65rem}.mast.primary{position:relative}
+ .mast img{width:75%;max-width:290px;margin:.55rem auto 0}
+ h1{font-size:clamp(1.93rem,8.2vw,2.9rem)}
+ .kicker{font-size:.805rem;margin-bottom:.85rem}.kicker span{margin-left:.9em}
+ .lede{margin-top:.85rem}
+ h3{font-size:1.1rem;margin-top:1.45rem}
+ .trial{padding:1.2rem}.trial label{font-size:.925rem}.summary{gap:.85rem}.summary strong{font-size:1.85rem}
+ section{padding-block:2rem 2.35rem}
+ pre{font-size:.87rem;padding:.86rem}
+ footer{margin-block:1.65rem 3rem}
+}
+@media print{
+ @page{size:A4;margin:18mm}
+ body{font-size:10.5pt;line-height:1.7}.bar nav,.aside,footer,.trial{display:none!important}
+ .bar{height:45px}.shell{padding-inline:0}.mast,.mast.primary{padding:1.55rem 0}.mast img{max-width:260px}
+ .page{display:block}main{padding-top:1.5rem}
+ section{padding:1.35rem 0 1.65rem}
+ h1{font-size:25pt}h2{font-size:18pt}h3{font-size:13pt}
+ h2,h3,.unit,summary{break-after:avoid}blockquote,main details,pre{break-inside:avoid}
+ a{color:inherit;text-decoration:none}pre,code{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f5f8;color:var(--ink)}
+}
+</style></head>
+<body id="top">
+<header><div class="shell bar"><a href="#top" class="brand"><svg width="39" height="23" viewBox="0 0 48 28" fill="none" stroke="currentColor" stroke-width="3.7" aria-hidden="true">
+  <path d="M4.08 13l11.48 6.625M12.5 4.58l6.625 11.476M24 1.5v13.25M35.5 4.58l-6.625 11.476M43.92 13l-11.48 6.625M1 24.5h13.25"/>
+  <path d="M22 24.5h25" stroke="#00bec6"/>
+</svg>锦秋Lab</a><nav aria-label="阅读指南"><a href="community.html">社区方案</a><a href="operator.html">首期运营</a><a aria-current="page" href="operations.html">每月见面</a><a href="deploy.html">上线与恢复</a></nav></div></header>
+<div class="shell mast ">
+  <div><p class="kicker">每月见面</p><h1>每月见一次，<br><em>散场后约谁？</em></h1><div class="lede"><p>每月一场 <strong>30 到 40 人的跨行业分享会</strong>。报名时看，这个人真正在做什么、能给现场带来哪一面的判断？散场后再看，谁的观点站得住、谁和谁在自由交流时聊得停不下来？值得深聊的人，会后一对一跟进。</p></div></div>
+  
+</div>
+<div class="shell page">
+  <div class="aside"><details id="toc" open><summary>目录</summary><nav aria-label="章节"><a href="#part-1"><span>01</span>日常在工作台看什么</a><a href="#part-2"><span>02</span>一个月怎样过</a><a href="#part-3"><span>03</span>报名后怎么筛出 30–40 人</a><a href="#part-4"><span>04</span>现场这两小时怎么跑</a><a href="#part-5"><span>05</span>会后怎么跟进与沉淀</a><a href="#part-6"><span>06</span>通知和群怎样用</a><a href="#part-7"><span>07</span>每个月看哪几组数字</a></nav></details>
+    <button class="print" type="button">打印或存为 PDF</button></div>
+  <main><p class="intro">每场请 <strong>3 到 4 位不同视角的分享者</strong>（各讲 15 到 20 分钟），后面留 <strong>1 个多小时自由交流</strong>。城市、时长和席位都可在工作台灵活调整。以下案例和邀请是示例，社区从零起步，按场次扎实积累。</p>
+    <section id="part-1"><div class="unit">01</div><h2>日常在工作台看什么</h2><p>打开工作台的“待处理”。先处理反馈和可能泄密的内容，再看当期报名、介绍请求和会后单独约谈。手机上点“运营”，随时切换到对应工作和场次。</p>
+<p><strong>看报名与区分度。</strong> 报名表单除了“你在做什么、为什么对这个话题感兴趣”，还支持选填“推荐你来的朋友，或一个能代表你做过的事的链接（论文 / GitHub / 产品 / 作品）”。这条选填信息只对本人和主持人可见，不会公开，也不会交给本地模型。审席位时可以直接点击链接核对代表作，或按推荐人搜索，快速把真正在一线做事的水下高手认出来。</p>
+<p><strong>谁能互相帮上忙。</strong> 在“运营 → 成员和经历”查看过往到场记录、公开经历和意向城市。成员自愿开启伙伴提醒后，系统会根据审核过的公开经历找互补线索。介绍和私聊始终需要双方分别确认。</p>
+<p><strong>报名材料怎么读。</strong> 本人同意后，本地模型可辅助摘录报名经历和补充原话，供参考；没有开启 AI 的人同样完整列在默认名单里，最终席位全部由主持人拍板。</p>
+<p><strong>需要你决定的事。</strong> 定当期话题和分享者、确认 30 到 40 个席位、现场标记值得深聊的人、会后发出一对一邀请与碰撞纪要。机器人群发需人工预览目标群和正文。现场观察、私密复盘、公开纪要分开保存，公开引用前先核对许可。</p></section><section id="part-2"><div class="unit">02</div><h2>一个月怎样过</h2><h3>月初，定一个有分歧的话题和 3–4 位分享者</h3><p>挑一个正在发生、靠单个行业看不全的真问题。比如：<strong>AI 进了实验室，科研里哪一步最先变？</strong> 或者 <strong>一条 AI 广告片，最后到底是谁在改？</strong></p>
+<p>分享者由主持人和锦秋投资团队直接邀请，尽量凑齐三种角度：<strong>一位做技术的、一位在一线用的、一位在做生意的</strong>。提前对齐一条硬规矩——每人 15 到 20 分钟，只讲亲手做过、有自己判断的事，不讲行业综述，不推销产品。分享者立住了，整屋子的水准就立住了。</p><h3>提前两周，开放报名</h3><ol>
+<li>在“运营 → 每月安排”查看城市意向，选定本月城市。</li>
+<li>填写主题、分享看点、北京时间、时长（通常 120 到 150 分钟）、席位（30 到 40 人）、城市和详细地址。公开页面只显示城市，确认席位后才展示具体地址。</li>
+<li>发布后，首页“出来碰面”自动同步，已订阅见面提醒的人会收到站内消息。同一个自然月安排一场正式分享会，改时间直接编辑本期即可。</li>
+<li>把带渠道标识的公开链接发给分享者、老朋友和核心社群，鼓励每位确认到场的嘉宾提名一位跨行业朋友。</li>
+</ol><h3>这一段邀请可以直接发给朋友</h3><blockquote><blockquote>
+<p>锦秋Lab 每月办一场 30 到 40 人的跨行业分享会，请不同领域真正在做事的人把判断摊开来聊。这期想聊聊：一条 AI 广告片，改了三版以后，时间到底花在了哪里？</p>
+<p>请了做视频工具、一线制片和业务拍板的朋友各讲 15 分钟亲身经历，后面留足一小时自由交流。没开公司、没有融资计划也欢迎来。报名只需写几句你在做什么、为什么对这题感兴趣，顺手附上推荐人或代表作链接更好。我先看完确认席位，散场后聊得投机我们再单独约。</p>
+</blockquote>
+<p>把报名链接接在末尾。别把客户合同、未脱敏原件或群聊天记录贴进公开页面。</p></blockquote></section><section id="part-3"><div class="unit">03</div><h2>报名后怎么筛出 30–40 人</h2><p>打开“运营 → 报名筛选与到场”。系统按状态和报名时间列出原文、推荐人或代表作链接。不按头衔和公司阶段排座次，重点看三件事：</p>
+<ol>
+<li><strong>有没有亲手做过的一手体感？</strong> 能说出具体卡在哪个环节、付过什么代价，哪怕写得只有两句话，配上扎实的 GitHub、论文或产品链接，也是极好的信号。</li>
+<li><strong>背景够不够多元？</strong> 30 到 40 个席位里，尽量让做底层技术的、一线落地的、做商业交付的、以及正在找方向的高潜力人才按比例混搭。如果同一种背景已经有十来个人，后面的名额优先留给不同行业或持反面判断的人。</li>
+<li><strong>有没有熟人背书或明确交叉点？</strong> 分享者和往期核心成员推荐来的朋友优先核对。如果只差一个细节就能决定，可展开“想请本人再说一句”私下追问一次（对方选答，不进模型）。</li>
+</ol>
+<p>确认后点“确认席位”“转候补”或“本次不安排”。满额后自动转为申请候补；有人临时请假取消，工作台会提示空位供你递补。建议活动前两天完成主要席位确认，方便大家安排行程。</p></section><section id="part-4"><div class="unit">04</div><h2>现场这两小时怎么跑</h2><p><strong>前 5 分钟 · 开场定调。</strong> 主持人用两三句话讲清今天为什么把这几行的人聚在一起、最想碰出什么分歧。重申现场规则：不录播、不搞轮流路演，未经本人同意不对外转述具名发言。</p>
+<p><strong>前 60 分钟 · 3 到 4 位分享者交锋。</strong> 每人 15 到 20 分钟讲自己亲手做过的事和踩过的坑，讲完留几个简短追问，把不同视角之间的真实分歧挑明（比如技术方以为卡在算法泛化，产线方指出卡在换型时间和容错成本）。</p>
+<p><strong>后 60 分钟以上 · 自由交流与现场观察。</strong> 按场地灵活准备茶歇或轻食，把时间完全交给参与者自由碰撞。主持人和在场的锦秋投资团队同事做两件事：一是帮现场聊得投机或明显互补的两个人当场认识；二是在手机工作台逐人“登记到场”，遇到眼光毒辣、判断扎实的人，随手记下一句仅自己可见的现场观察，勾选**“值得再单独聊聊”**。</p></section><section id="part-5"><div class="unit">05</div><h2>会后怎么跟进与沉淀</h2><h3>第一步：发出一页碰撞纪要</h3><p>会后趁热整理一页纪要：这场讲了哪几个核心判断、现场争得最凶的分歧在哪里、还有哪些悬而未决的问题。先发给本期到场的人，帮大家延续讨论；脱敏并核对许可后，在工作台“发布”发到站内**「一些观察」**。这样既能吸引下一批同量级的人，也会自动进入公开简报供大家的个人 Agent 持续阅读。</p><h3>第二步：对值得深聊的人一对一跟进</h3><p>活动结束后，打开“运营 → 一对一深聊”。系统会把你现场勾选过“值得再单独聊聊”的人、以及主动带回新进展的人排在最前面，方便你对照他报名时写的经历、代表作链接和你的现场观察。</p>
+<p>每次挑最值得深挖的几位（比如每场 5 到 8 人），发出核对过的单独约谈邀请：</p><h3>邀请可以这样写</h3><blockquote><blockquote>
+<p>现场你提到真正决定返工的人往往没参加第一次看片，这个切口特别准。想下周约你单独喝杯咖啡或线上聊二十分钟，接着听听你们后来怎么改流程的，也看看有没有我们能帮上忙或帮你引荐的人。</p>
+</blockquote>
+<p>对方在站内“我的”确认接受后，可以直接填写方便的时间，或通过你配置好的专属日历预约链接选时段（<code>LAB_BOOKING_URL</code> 仅对接受邀请的受邀人开放）。聊完后在工作台记下“下一步”私密备忘：是帮他引荐潜在联创/早期客户、邀请他做下期分享者，还是双方都愿意进一步聊项目与投资（正式融资投递再走锦秋基金通道）。</p></blockquote><h3>第三步：促成跨行私下牵线</h3><p>对于现场没来得及深聊、或者跨期发现高度互补的两个人，主持人可以在工作台发起双向介绍。两边都在 14 天内点头同意后，站内才为两人开通一对一私聊室（不直接泄露手机号或微信号），聊出进展还可以约回访或带回下一期继续碰撞。</p></section><section id="part-6"><div class="unit">06</div><h2>通知和群怎样用</h2><p><strong>席位与地址以站内为准。</strong> 确认席位、详细地址、日历文件和一对一邀请都在“我的”和本期活动页查看。群里只发公开主题、开场提醒和碰撞纪要，不发未确认人员的隐私。</p>
+<p><strong>当期活动群。</strong> 在“运营 → 通知与群”为本期上传微信群/企微群二维码（单张 1 MB 内）或填写飞书群分享链接。只有确认席位的人看得到入口，系统最晚在会后 14 天自动收起入口，既方便当期破冰，又避免沦为无人说话的几百人大群。</p>
+<p><strong>内部筹备与多维表格。</strong> 需要团队协作时，可可选接入飞书内部筹备群和飞书多维表格，每场自动同步“报名、确认席位、实际到场、带回结果、已邀深聊、已约时间、已深聊”七项汇总数字，不外传个人报名原文。</p></section><section id="part-7"><div class="unit">07</div><h2>每个月看哪几组数字</h2><p>打开“每月安排”展开渠道统计与往期记录，也可以一键导出各期汇总 CSV：</p>
+<ul>
+<li><strong>看人群密度与复来率</strong>：这场的 30 到 40 人里，有多少真正一线做事的高手？听完这一场，有多少人主动想来下一场、或者把同量级的朋友推荐过来？</li>
+<li><strong>看深聊漏斗</strong>：从“实际到场”到“已邀深聊 → 已约时间 → 已深聊”，每一场有没有筛出 5 到 8 个值得长期跟进的人？如果邀得多、约得少，先检查邀请理由是不是写得太泛、回复时间够不够快。</li>
+<li><strong>看连接与判断沉淀</strong>：会后的一页碰撞纪要发出去，大家认不认可？促成了几次有实质下文的跨行牵线？投资团队有没有从现场的真实分歧里，提前半年看到新的大方向和水下好团队？</li>
+</ul></section>
+    <footer class="line"><a href="#top">回到开头 ↑</a><span>每月见面 · 锦秋Lab</span></footer>
+  </main>
+</div>
+<script>(() => {
+  const id=v=>document.getElementById(v);
+  const toc=id('toc');
+  const narrow=matchMedia('(max-width:850px)');
+  const layout=()=>{toc.open=!narrow.matches;};
+  layout();narrow.addEventListener('change',layout);
+  document.querySelector('.print').addEventListener('click',()=>window.print());
+  let folded=[];
+  addEventListener('beforeprint',()=>{
+    folded=Array.from(document.querySelectorAll('main details:not([open])'));
+    folded.forEach(el=>el.open=true);
+  });
+  addEventListener('afterprint',()=>folded.forEach(el=>el.open=false));
+  const sections=Array.from(document.querySelectorAll('main section'));
+  const links=[...toc.querySelectorAll('a')];
+  let queued=false;
+  function progress() {
+    const active=sections.findLastIndex(section=>section.getBoundingClientRect().top<innerHeight*.37);
+    links.forEach((link,i)=>{if(i===active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');});
+    queued=false;
+  }
+  progress();
+  addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(progress);}},{passive:true});
+  const total=id('total'),repeat=id('repeat');
+  if(!total)return;
+  function counts() {
+    const n=Number(total.value);
+    repeat.max=String(n);repeat.disabled=n===0;
+    const m=Math.min(Number(repeat.value),n);
+    id('share').textContent=(n*10)+'%';
+    id('total-label').textContent=n+' 对';
+    id('repeat-label').textContent=m+' 对';
+    id('conclusion').textContent=n<3?'先停下招新，问问哪几次介绍没帮上忙。':n<4?'继续做同一类题，看看下次能不能多回来一对。':m<2?'先问问做过一次的人，为什么没打算再合作。':'可以小范围试第二道题。';
+  }
+  total.addEventListener('input',counts);
+  repeat.addEventListener('input',counts);
+  counts();
+})();
+</script></body></html>

@@ -1,0 +1,160 @@
+---
+import Arrow from './Arrow.astro';
+import { covers, englishLine, communityVision } from '../utils/lines';
+---
+<div id="cover-room" data-options={JSON.stringify({covers:covers.map(({id,first,last,idea})=>({id,first,last,idea})),englishLine,communityVision})} hidden>
+  <div class="cover-controls" role="group" aria-label="首页标语试读">
+    <button type="button" data-dir="-1" aria-label="上一句"><Arrow angle={180} size={19}/></button>
+    <button type="button" id="all-lines" aria-haspopup="dialog">全部备选</button>
+    <button type="button" data-dir="1" aria-label="下一句"><Arrow size={19}/></button>
+    <button type="button" id="keep-line" aria-pressed="false" aria-label="收藏这句">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 21 3.7 12.6C-1.1 7.7 5.5.4 10.4 5.1L12 6.7l1.6-1.6C18.5.4 25.1 7.7 20.3 12.6Z"/></svg>
+    </button>
+    <a href="/" aria-label="退出标语预览"><span aria-hidden="true">×</span></a>
+  </div>
+  <dialog aria-labelledby="cover-title">
+    <div class="choose">
+      <h2 id="cover-title">哪一句让你想见一面？</h2>
+      <button type="button" aria-label="关闭备选" autofocus>×</button>
+    </div>
+    <p id="line-help">点一句看首页。收藏仅存在本机，可并排比较。</p>
+    <button type="button" id="favorites" aria-pressed="false">只看收藏</button>
+    <div class="choices">
+      {covers.map((v,i)=><div>
+        <button type="button" data-line={i} data-name={v.id}>
+          <b><span>{v.first}</span>{v.id==='story'?'':' '}<span>{v.last}</span></b>
+          <span>{v.note}</span>
+        </button>
+        <button type="button" data-fav={i} aria-label={'收藏'+v.idea} aria-pressed="false">♡</button>
+      </div>)}
+    </div>
+  </dialog>
+</div>
+<script>
+  type Choices={covers:{id:string;first:string;last:string;idea:string}[];englishLine:string;communityVision:string};
+  const url=new URL(location.href);
+  const local=/^(?:localhost|127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+|\[::1\])$/u;
+  // Only local, explicitly requested previews. No arbitrary text or remote preferences.
+  const room=document.getElementById('cover-room');
+  if(room && url.searchParams.has('lines') && local.test(location.hostname)) {
+    const {covers,englishLine,communityVision}=JSON.parse(room.dataset.options!) as Choices;
+    const dialog=room.querySelector('dialog')!;
+    const hero=document.querySelector<HTMLElement>('.encounter')!;
+    const heading=document.getElementById('intro-title')!;
+    const signature=document.getElementById('signature')!;
+    const menu=document.getElementById('all-lines')!;
+    const heart=document.getElementById('keep-line')!;
+    const filter=document.getElementById('favorites')!;
+    const help=document.getElementById('line-help')!;
+    const favorites=new Set<string>();
+    const saved='jq:cover-choices:v1';
+    try {
+      const known=JSON.parse(localStorage.getItem(saved)||'[]');
+      if(Array.isArray(known))covers.forEach(c=>{if(known.includes(c.id))favorites.add(c.id);});
+    } catch { /* In-memory choices in private mode. */ }
+    let index=Math.max(0,covers.findIndex(c=>c.id===url.searchParams.get('lines')));
+    let only=false;
+    function sync() {
+      if(!favorites.size)only=false;
+      const ranks=covers.filter(c=>!only||favorites.has(c.id));
+      const choice=covers[index];
+      if(only&&!favorites.has(choice.id)){show(covers.indexOf(ranks[0]));return;}
+      dialog.classList.toggle('compare',only);
+      filter.textContent=only?'返回全部备选':'对比收藏（'+favorites.size+'）';
+      filter.setAttribute('aria-pressed',String(only));
+      filter.toggleAttribute('disabled',!favorites.size);
+      menu.textContent=choice.idea+' · '+(ranks.indexOf(choice)+1)+' / '+ranks.length;
+      menu.setAttribute('aria-label','全部备选，当前为'+menu.textContent);
+      heart.setAttribute('aria-pressed',String(favorites.has(choice.id)));
+      dialog.querySelectorAll('button[data-line]').forEach((b,i)=>{
+        b.parentElement!.hidden=only&&!favorites.has(covers[i].id);
+        b.setAttribute('aria-current',String(i===index));
+      });
+      dialog.querySelectorAll('button[data-fav]').forEach((b,i)=>{
+        const active=favorites.has(covers[i].id);
+        b.setAttribute('aria-pressed',String(active));
+        b.textContent=active?'♥':'♡';
+      });
+    }
+    function show(i:number) {
+      index=i;
+      const v=covers[i];
+      const parts=heading.querySelectorAll('span');
+      parts[0].textContent=v.first;parts[1].textContent=v.last;
+      heading.lang=v.id==='wonder'?'en':'zh-CN';
+      signature.textContent=v.id==='wonder'?communityVision.replace('，','，\n'):englishLine;
+      signature.lang=v.id==='wonder'?'zh-CN':'en';
+      signature.hidden=v.id!=='wonder' && v.id!=='story';
+      hero.dataset.line=v.id;
+      url.searchParams.set('lines',v.id);
+      url.hash='';
+      history.replaceState(history.state,'',url);
+      sync();
+    }
+    function favorite(i:number) {
+      const k=covers[i].id;
+      if(favorites.has(k))favorites.delete(k);else favorites.add(k);
+      try{localStorage.setItem(saved,JSON.stringify([...favorites]));}
+      catch{help.textContent='当前浏览器没有允许保存，收藏仅在本页有效。';}
+      sync();
+    }
+    function step(n:number) {
+      let i=index;
+      do{i=(i+n+covers.length)%covers.length;}while(only&&!favorites.has(covers[i].id));
+      show(i);
+    }
+    menu.onclick=()=>dialog.showModal();
+    heart.onclick=()=>favorite(index);
+    filter.onclick=()=>{only=!only;sync();dialog.scrollTop=0;};
+    room.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach(b=>b.onclick=()=>step(Number(b.dataset.dir)));
+    dialog.querySelector<HTMLButtonElement>('button')!.onclick=()=>dialog.close();
+    dialog.querySelectorAll<HTMLButtonElement>('[data-line]').forEach((b,i)=>b.onclick=()=>{show(i);dialog.close();});
+    dialog.querySelectorAll<HTMLButtonElement>('[data-fav]').forEach((b,i)=>b.onclick=()=>favorite(i));
+    window.addEventListener('keydown',e=>{
+      if(e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]')||room.hidden||scrollY>80)return;
+      if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1);}
+    });
+    heading.setAttribute('aria-live','polite');
+    room.hidden=false;show(index);
+    const update=()=>room.classList.toggle('away',scrollY>hero.offsetHeight*.48);
+    window.addEventListener('scroll',update,{passive:true});update();
+  }
+</script>
+<style>
+  #cover-room {font:500 .9rem/1.55 var(--font-sans);}
+  .cover-controls {position:fixed;z-index:33;bottom:max(1.05rem,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:2px;border-radius:32px;box-shadow:0 6px 30px #0f2e5924;border:1px solid #183d6524;padding:3px 6px;white-space:nowrap;background:rgba(255,255,255,.96);}
+  .away .cover-controls {visibility:hidden;}
+  button,a {border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;cursor:pointer;color:#12375e;}
+  button:hover,a:hover,button[aria-current=true] {color:var(--accent);}
+  #all-lines {padding:0 .4rem; font-variant-numeric:tabular-nums; }
+  .cover-controls a,.choose button,[data-fav] {font:400 23px/1 var(--font-sans);}
+  [aria-pressed=true] svg {fill:currentColor;}
+  #keep-line[aria-pressed=true],[data-fav][aria-pressed=true] {color:#bd413d;}
+  dialog {margin:auto;border:0;border-radius:21px;padding:1.1rem 1.55rem;width:min(34rem,94vw);max-height:84dvh;overscroll-behavior:contain;color:var(--ink);}
+  dialog::backdrop {background:#0e203b59;backdrop-filter:blur(5px);}
+  .choose,.choices>div {display:flex;align-items:center;justify-content:space-between;gap:.5rem;}
+  .choose h2 {font:600 1.27rem/1.5 var(--font-serif);}
+  .choices>div {border-top:1px solid var(--border);}
+  [data-line] {text-align:left;display:block;padding:.9rem 0;flex:1;}
+  [data-line] b {font:600 1rem/1.5 var(--font-serif);}
+  .choices button>span,p {display:block;color:var(--ink-muted);font-size:.84rem;line-height:1.6;margin-top:.26rem;}
+  p {margin-bottom:.35rem;}
+  #favorites {margin-bottom:.45rem;color:var(--accent);}
+  #favorites:disabled {display:none;}
+  .compare .choices {display:grid;grid-template-columns:1fr 1fr;gap:.8rem;padding-bottom:.6rem;}
+  .compare .choices>div {display:block;position:relative;border:1px solid #d7e3f2;border-radius:12px;container-type:inline-size;min-width:0;overflow:hidden;}
+  .compare [data-line] {width:100%;aspect-ratio:4/5;text-align:center;display:grid;align-content:start;padding:21cqw 0 0;background:url('/posters/encounter-mobile.webp') center bottom / 100% 100% no-repeat;}
+  .compare [data-line][aria-current=true] {box-shadow:inset 0 0 0 2px var(--accent);border-radius:11px;}
+  .compare [data-line] b {font:600 12cqw/1.34 var(--font-cover);color:#10264b;letter-spacing:.015em;}
+  .compare [data-line] b span {display:block;}
+  .compare [data-line] b span+span {color:#154ea3;}
+  .compare [data-name="hands"] b span+span {padding-left:.86em;}
+  .compare [data-name="story"] b {font-size:7.1cqw;letter-spacing:-.04em;line-height:1.6;padding-left:.85em;margin-top:6cqw;}
+  .compare [data-name="wonder"] b {font:560 12cqw/1.25 var(--font-serif);letter-spacing:-.035em;}
+  .compare [data-name="wonder"] b span+span {font-style:italic;}
+  .compare [data-line]>span {display:none;}
+  .compare [data-fav] {position:absolute;right:0;top:0;width:44px;height:44px;align-items:flex-start;padding-top:6px;font-size:17px;}
+  @media(max-width:390px){.compare .choices {gap:.5rem;} .compare [data-fav] {justify-content:flex-end;padding-right:8px;}}
+  :global(html:has(#cover-room dialog[open])) {overflow:hidden;}
+  @media(max-width:380px){dialog{padding:1rem} .choose h2{font-size:1.09rem} #all-lines{font-size:.83rem;padding:0 .2rem;} .cover-controls {gap:0px;padding-inline:3px;} }
+</style>

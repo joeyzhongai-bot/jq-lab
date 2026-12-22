@@ -1,441 +1,195 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import LabPreviewWidget from '../components/LabPreviewWidget.astro';
-import { siteConfig } from '../site.config';
-import { formatDate, sortByDateDesc } from '../utils/content';
-
-const essays = sortByDateDesc(await getCollection('essays'));
-const notes = sortByDateDesc(await getCollection('notes'));
-const videos = sortByDateDesc(await getCollection('videos'));
-const labs = sortByDateDesc(await getCollection('lab'));
-
-const leadEssay = essays.find((e) => e.data.featured) ?? essays[0];
-
-type DispatchItem = {
-  channel: string;
-  title: string;
-  summary: string;
-  href: string;
-  date: Date;
-};
-
-const allDispatches: DispatchItem[] = [
-  ...essays
-    .filter((item) => !leadEssay || item.id !== leadEssay.id)
-    .map((item) => ({
-      channel: '文章',
-      title: item.data.title,
-      summary: item.data.summary,
-      href: `/essays/${item.id}/`,
-      date: item.data.publishedAt,
-    })),
-  ...notes.map((item) => ({
-    channel: '笔记',
-    title: item.data.title,
-    summary: item.data.summary,
-    href: `/notes/${item.id}/`,
-    date: item.data.publishedAt,
-  })),
-  ...labs.map((item) => ({
-    channel: '实验',
-    title: item.data.title,
-    summary: item.data.summary,
-    href: `/lab/${item.id}/`,
-    date: item.data.publishedAt,
-  })),
-  ...videos.map((item) => ({
-    channel: '视频',
-    title: item.data.title,
-    summary: item.data.summary,
-    href: `/videos/${item.id}/`,
-    date: item.data.publishedAt,
-  })),
-]
-  .sort((a, b) => b.date.getTime() - a.date.getTime())
-  .slice(0, 4);
-
-const featuredLabTarget = labs[0] ? `/lab/${labs[0].id}/` : '/lab/';
+import Arrow from '../components/Arrow.astro';
+import CoverRoom from '../components/CoverRoom.astro';
+import { latestPosts } from '../utils/posts';
+import { displayStoryKind } from '../utils/community.mjs';
+import { sections } from '../site.config';
+import { workingCover } from '../utils/lines';
+const posts = await latestPosts();
+const coverReview = !process.env.PUBLIC_SITE_URL;
 ---
-
-<BaseLayout>
-  <!-- Opening Editorial Masthead + Front-Page Lead Grid -->
-  <section class="band-light front-page">
-    <div class="container">
-      <div class="masthead">
-        <h1 class="display-h1">{siteConfig.brandName}</h1>
-        <p class="masthead-lead text-muted">{siteConfig.tagline}</p>
+<BaseLayout transparentHeader>
+  <section class="encounter" data-line={workingCover.id} aria-labelledby="intro-title">
+    <picture class="river" aria-hidden="true">
+      <source media="(max-width:660px)" srcset="/posters/encounter-mobile.webp" width="1122" height="1402" />
+      <img src="/posters/encounter.webp" width="1942" height="809" fetchpriority="high" alt="" />
+    </picture>
+    <div class="intro">
+      <h1 id="intro-title"><span>{workingCover.first}</span>{' '}<span>{workingCover.last}</span></h1>
+      {coverReview && <p id="signature" hidden></p>}
+      <p class="invitation"><span>每月一场 30 到 40 人的线下分享会，</span><span>听不同领域的人讲亲手做过的事。</span></p>
+      <div class="start">
+        <a class="begin" id="weekly" href="/meet/"><span>看看下次碰面</span> <Arrow size={18}/></a>
+        <a class="introduce" href="/network/">让我的 AI 读社区 <Arrow size={16} angle={-45}/></a>
       </div>
-
-      <div class="lead-grid">
-        {
-          leadEssay && (
-            <article class="lead-feature">
-              <a href={`/essays/${leadEssay.id}/`} class="lead-media-link">
-                <img
-                  src={leadEssay.data.cover ?? '/posters/essay-studio.svg'}
-                  alt={leadEssay.data.title}
-                  width="960"
-                  height="540"
-                  class="lead-cover"
-                />
-              </a>
-              <p class="meta-line lead-meta">
-                文章 · {leadEssay.data.topic} · {formatDate(leadEssay.data.publishedAt)}
-              </p>
-              <h2 class="lead-title">
-                <a href={`/essays/${leadEssay.id}/`}>{leadEssay.data.title}</a>
-              </h2>
-              <p class="lead-summary text-muted">{leadEssay.data.summary}</p>
-              <div class="lead-action">
-                <a href={`/essays/${leadEssay.id}/`} class="btn-primary">阅读全文</a>
-              </div>
-            </article>
-          )
-        }
-
-        <div class="dispatch-col">
-          <div class="dispatch-head">
-            <h2>近期更新</h2>
+      <a id="weekly-title" href="/meet/" hidden></a>
+    </div>
+  </section>
+  {coverReview && <CoverRoom/>}
+  <div class="container home">
+    <a class="meet-row" id="home-meeting" href="/meet/">
+      <svg class="meet-mark" viewBox="0 0 96 74" fill="none" stroke="currentColor" stroke-width=".9" aria-hidden="true">
+        {Array.from({length:14},(_,i)=><ellipse cx="48" cy="37" rx="43" ry="17" transform={'rotate('+(-36+i*5.4)+' 48 37)'} opacity={1-i*.049}/>)}
+        <circle cx="25" cy="18" r="4.1" fill="currentColor" stroke="white"/>
+        <circle cx="79" cy="49" r="4.1" fill="#008692" stroke="white"/>
+      </svg>
+      <span><strong>每个月，出来碰一次面</strong><span id="meet-entry">30 到 40 人，3 到 4 位分享者各讲 15 到 20 分钟，后面留足时间自由交流。</span></span>
+      <span class="meet-link"><span id="meet-action">查看安排</span><Arrow size={17}/></span>
+    </a>
+    <section class="writing" aria-labelledby="writing-label">
+      <div class="s-head">
+        <h2 id="writing-label">{sections.insights.label}</h2>
+        <a href="/insights/">查看全部 <Arrow size={16}/></a>
+      </div>
+      <div id="home-posts">
+        {posts.slice(0,3).map(post =>
+          <a class="row" href={post.href}>
+            <span>{displayStoryKind(post.type)}</span>
+            <h3>{post.title}</h3>
+            <Arrow angle={-45} size={19} />
+          </a>
+        )}
+      </div>
+    </section>
+    <section class="story" aria-labelledby="story-title">
+      <div class="engraving"><img src="/posters/cryostat-thread.webp" alt="一根蓝绿色的线，将低温实验装置和一卷纱线连在一起" loading="lazy" width="1619" height="971" /></div>
+      <div class="scene">
+        <h2 id="story-title"><span>印染厂里的办法，</span><span>能用在低温实验室吗？</span></h2>
+        <p>实验室的仪器排得满满的，大家却总在等温度稳定。假如这时来了一位印染师傅呢？</p>
+        <p>师傅说，先染浅色，再染深色，能少洗几次缸。物理学家听完也想试试，换个顺序做实验，能省多少时间？</p>
+        <details>
+          <summary>看看他们的 Agent 会怎么聊 <Arrow size={16} angle={90}/></summary>
+          <div class="exchange">
+            <p><strong>实验室的 Agent</strong>{' '}我们按预约顺序做实验。你们排单的时候，会看上一缸染的是什么颜色吗？</p>
+            <p><strong>印染师傅的 Agent</strong>{' '}会，从深色换到浅色，洗缸就得多花时间。你们每次实验都要回到同一个起始温度吗？</p>
+            <p>如果不用，可以先拿一周的旧记录，试着重排那些允许调换的实验，算算能省多少时间。</p>
+            <p class="small-print">情景示例，人物和对话均为虚构。</p>
           </div>
-          <ul class="ledger">
-            {
-              allDispatches.map((item) => (
-                <li class="ledger-item">
-                  <a href={item.href} class="ledger-link">
-                    <p class="meta-line">
-                      {item.channel} · {formatDate(item.date)}
-                    </p>
-                    <h3 class="ledger-title dispatch-title">{item.title}</h3>
-                    <p class="text-muted dispatch-summary">{item.summary}</p>
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
+        </details>
+        <a class="read-agent" href="/network/">让我的 AI 读一读社区（支持 A2A） <Arrow size={16} angle={-45}/></a>
       </div>
-    </div>
-  </section>
-
-  <!-- Full-bleed Dark Ink Lab Stage -->
-  <section class="band-dark">
-    <div class="container">
-      <div class="section-head">
-        <h2>互动实验</h2>
-        <a href="/lab/" class="section-link">查看全部实验 →</a>
-      </div>
-
-      <div class="lab-stage-grid">
-        <div class="lab-widget-col">
-          <LabPreviewWidget targetHref={featuredLabTarget} />
-        </div>
-
-        <div class="lab-index-col">
-          <ul class="ledger">
-            {
-              labs.slice(0, 4).map((item) => (
-                <li class="ledger-item">
-                  <a href={`/lab/${item.id}/`} class="ledger-link">
-                    <p class="meta-line">
-                      {item.data.kind} · {formatDate(item.data.publishedAt)}
-                    </p>
-                    <h3 class="ledger-title lab-item-title">{item.data.title}</h3>
-                    <p class="text-muted lab-item-summary">{item.data.summary}</p>
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Asymmetric Essays & Notes Spread -->
-  <section class="band-light">
-    <div class="container">
-      <div class="spread-grid">
-        <div class="spread-essays">
-          <div class="section-head">
-            <h2>长文与思考</h2>
-            <a href="/essays/" class="section-link">全部文章 →</a>
-          </div>
-          <ul class="ledger">
-            {
-              essays.slice(0, 4).map((essay) => (
-                <li class="ledger-item">
-                  <a href={`/essays/${essay.id}/`} class="ledger-link essay-row">
-                    <div class="essay-row-main">
-                      <p class="meta-line">
-                        {essay.data.topic} · {formatDate(essay.data.publishedAt)}
-                        {essay.data.readingMinutes ? ` · ${essay.data.readingMinutes} 分钟` : ''}
-                      </p>
-                      <h3 class="ledger-title essay-row-title">{essay.data.title}</h3>
-                      <p class="text-muted">{essay.data.summary}</p>
-                    </div>
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-
-        <aside class="spread-notes">
-          <div class="section-head">
-            <h2>田野笔记</h2>
-            <a href="/notes/" class="section-link">全部笔记 →</a>
-          </div>
-          <ul class="ledger">
-            {
-              notes.slice(0, 5).map((note) => (
-                <li class="ledger-item">
-                  <a href={`/notes/${note.id}/`} class="ledger-link">
-                    <p class="meta-line">
-                      {note.data.topic} · {formatDate(note.data.publishedAt)}
-                    </p>
-                    <h3 class="ledger-title note-row-title">{note.data.title}</h3>
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </aside>
-      </div>
-    </div>
-  </section>
-
-  <!-- Stone Videos Screening Band -->
-  <section class="band-stone">
-    <div class="container">
-      <div class="section-head">
-        <h2>视频放映室</h2>
-        <a href="/videos/" class="section-link">全部视频 →</a>
-      </div>
-
-      <div class="video-grid">
-        {
-          videos.slice(0, 3).map((video) => (
-            <article class="video-entry">
-              <a href={`/videos/${video.id}/`} class="video-poster-link">
-                <div class:list={['video-poster-frame', video.data.aspect === '9:16' ? 'is-vertical' : 'is-wide']}>
-                  <img
-                    src={video.data.poster}
-                    alt={video.data.title}
-                    loading="lazy"
-                  />
-                </div>
-              </a>
-              <p class="meta-line video-meta">
-                {video.data.aspect} · {video.data.duration} · {formatDate(video.data.publishedAt)}
-              </p>
-              <h3 class="video-title">
-                <a href={`/videos/${video.id}/`}>{video.data.title}</a>
-              </h3>
-              <p class="text-muted video-summary">{video.data.summary}</p>
-            </article>
-          ))
-        }
-      </div>
-    </div>
-  </section>
+    </section>
+  </div>
 </BaseLayout>
-
+<script>
+  import { mountHome } from '../lib/home';
+  mountHome();
+</script>
 <style>
-  .front-page {
-    padding-top: clamp(1.5rem, 3vw, 2.25rem);
+  .encounter {
+    position:relative; isolation:isolate;overflow:hidden;display:grid;align-items:start;
+    text-align:center;background:#fcfcff;min-height:clamp(605px,49.5vw,875px);
+    padding:clamp(135px,10.9vw,202px) var(--gutter) clamp(214px,18vw,368px);
   }
-
-  .masthead {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.75rem 2.5rem;
-    padding-bottom: 1.25rem;
-    border-bottom: 1px solid var(--border-strong);
+  .river {position:absolute;inset:0;z-index:-1;pointer-events:none;}
+  .river img {width:100%;height:100%;object-fit:cover;object-position:50% 100%;}
+  .intro {position:relative;min-width:0;}
+  h1 {font:600 clamp(3rem,6.15vw,6.75rem)/1.24 var(--font-cover);letter-spacing:.035em;margin:0;word-spacing:.12em;white-space:nowrap;color:#10264b;}
+  h1 span {display:inline-block;}
+  h1 span+span {color:#154ea3;}
+  #signature {font:italic 425 clamp(1.36rem,1.92vw,2rem)/1.3 var(--font-serif);color:#295894; margin-top:1rem;letter-spacing:.005em;}
+  .invitation {margin:clamp(1.3rem,2vw,2.15rem) auto 0; color:#3b506b;line-height:1.8;font-size:clamp(1rem,1.25vw,1.16rem);padding-left:.8em;text-wrap:balance;}
+  .start {display:flex;align-items:center;justify-content:center;gap:clamp(1.2rem,2.15vw,2.25rem);margin-top:1.65rem;}
+  .introduce {display:inline-flex;align-items:center;gap:.4rem;min-height:48px;color:#1d4882;font-weight:510;}
+  .introduce:hover,#weekly-title:hover {color:var(--accent);text-decoration:underline;text-underline-offset:.33em;}
+  #weekly-title {display:block;width:fit-content;max-width:min(32em,90%);padding:.72rem .2rem;margin:.22rem auto 0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:.955rem;color:#405c78;}
+  .begin {display:inline-flex;align-items:center;justify-content:center;gap:1rem;min-height:54px;background:#174eab;border-radius:3rem;color:white;padding:.9rem 1.65rem .9rem 1.85rem;font-size:1rem;font-weight:530;box-shadow:0 5px 15px #1958b51c;transition:transform .2s var(--ease-out),background-color .2s;}
+  .begin:hover {background:#103b89;transform:translateY(-2px);}
+  .begin :global(svg), .meet-link :global(svg),.s-head :global(svg),summary :global(svg) {transition:transform .2s var(--ease-out);}
+  .begin:hover :global(svg),.meet-row:hover .meet-link :global(svg),.s-head a:hover :global(svg) {transform:translateX(4px);}
+  [data-line="story"] h1 {font-size:clamp(2.3rem,3.95vw,4.3rem);line-height:1.32;letter-spacing:-.03em;}
+  [data-line="story"] h1 span {display:block;padding-left:1em;}
+  [data-line="story"] .invitation, [data-line="wonder"] .invitation {display:none;}
+  [data-line="story"] .start,[data-line="wonder"] .start {margin-top:2rem;}
+  [data-line="wonder"] h1 {letter-spacing:-.045em;word-spacing:.02em;font-family:var(--font-serif);font-size:clamp(3.3rem,6.35vw,7rem);font-weight:540;}
+  [data-line="wonder"] h1 span+span {font-style:italic;}
+  [data-line="wonder"] #signature {font:560 clamp(1.12rem,1.62vw,1.53rem)/1.62 var(--font-cover);color:#365073;}
+  .home {max-width:1340px;padding-bottom:var(--section-pad);--copy:#43566f;}
+  .story {display:grid;grid-template-columns:44fr 51fr;align-items:center;gap:8%; padding-block:var(--section-pad);}
+  .engraving img {width:100%;height:auto;mask-image:linear-gradient(transparent 0%,rgba(0,0,0,.55) 4%,#000 8.5%);}
+  .scene {max-width:29em;}
+  .home h2 {font:630 var(--text-heading)/1.48 var(--font-serif);letter-spacing:.01em;}
+  .scene h2 {max-width:16em;margin-bottom:1.1rem;}
+  .scene h2 span {display:block;}
+  [data-line="hands"] h1 span+span {margin-right:-.58em;}
+  .scene p {color:var(--copy);line-height:1.95;margin-bottom:.6em;text-wrap:pretty;}
+  .home :is(summary,.s-head a,.initial,.more,.read-agent) {display:flex;align-items:center;gap:.55rem;min-height:44px;font-size:var(--text-sm);font-weight:530;color:var(--accent);width:fit-content;cursor:pointer;}
+  .home .scene summary {list-style:none;color:var(--ink);font-size:var(--text-body);}
+  .scene summary::-webkit-details-marker {display:none;}
+  details[open] summary :global(svg) {transform:rotate(180deg);}
+  .scene .exchange {border-left:2px solid #99bfeb;padding-left:1.15rem;margin:1rem 0 .6rem;}
+  .scene strong {margin-right:.8rem;color:var(--accent);font-weight:550;}
+  .scene p:nth-child(2) strong {color:#00767d;}
+  .scene .small-print {font-size:var(--text-sm);color:var(--ink-muted);}
+  .home a:hover,summary:hover {color:var(--accent-hover);}
+  .s-head {display:flex;align-items:center;justify-content:space-between; gap:1rem; border-bottom:1px solid var(--border); padding-bottom:1rem;}
+  .initial {padding:1.5rem 0;}
+  .more {margin:1rem 0 0 auto;}
+  .section-open,.writing {margin-top:var(--section-pad);}
+  .meet-row {margin-top:var(--section-pad);display:flex;gap:2rem;align-items:center;padding:1.9rem 2.4rem;background:linear-gradient(106deg,#ecf3ff,#f0fafa);border-radius:12px;}
+  .meet-mark {width:76px;color:var(--accent);flex:none}
+  .meet-row strong {font:600 var(--text-heading)/1.45 var(--font-serif);}
+  #meet-entry {display:block;margin-top:.42rem;color:var(--copy);line-height:1.7;overflow-wrap:anywhere;}
+  .meet-link {margin-left:auto;display:flex;align-items:center;gap:.6rem;flex:none;color:var(--accent);font-size:var(--text-sm);font-weight:535;}
+  .row,#home-posts :global(.fresh) {display:grid;grid-template-columns:minmax(8rem,16%) 1fr auto;align-items:center;gap:1rem;padding-block:1.65rem;border-bottom:1px solid var(--border);}
+  #home-posts :global(span) {font-size:var(--text-sm);color:var(--accent);}
+  #home-posts :global(h3) {font-weight:530;}
+  #home-posts :global(a:hover h3) {color:var(--accent);}
+  @media(min-width:1850px) { .encounter {min-height:44vw;} }
+  @media(max-width:1100px) {
+    .encounter {padding-top:135px;min-height:590px;}
+    .river img {object-fit:cover;object-position:50% 100%;}
+    .story {gap:5%;}
+    .meet-row {padding:1.7rem;gap:1.5rem;}
   }
-
-  .masthead-lead {
-    max-width: 44ch;
+  @media(max-width:900px) {
+    .encounter {padding-top:130px;}
+    h1 {font-size:7.2vw;}
+    .meet-mark {width:60px;}
+    .story {grid-template-columns:35fr 60fr;}
   }
-
-  .lead-grid {
-    display: grid;
-    grid-template-columns: 1.35fr 1fr;
-    gap: 0;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .lead-feature {
-    padding: 1.5rem 2.5rem 2rem 0;
-    border-right: 1px solid var(--border);
-  }
-
-  .lead-media-link {
-    display: block;
-    border: 1px solid var(--border);
-    overflow: hidden;
-    background-color: var(--bg-subtle);
-  }
-
-  .lead-cover {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    max-height: 360px;
-    object-fit: cover;
-    transition: transform 240ms var(--ease-out);
-  }
-
-  .lead-media-link:hover .lead-cover {
-    transform: scale(1.015);
-  }
-
-  .lead-meta {
-    margin-top: 1.25rem;
-  }
-
-  .lead-title {
-    margin-top: 0.45rem;
-  }
-
-  .lead-title a:hover {
-    color: var(--accent);
-  }
-
-  .lead-summary {
-    margin-top: 0.7rem;
-    max-width: 58ch;
-  }
-
-  .lead-action {
-    margin-top: 1.35rem;
-  }
-
-  .dispatch-col {
-    padding: 2rem 0 2rem 2.5rem;
-  }
-
-  .dispatch-head {
-    padding-bottom: 1rem;
-  }
-
-  .dispatch-title {
-    margin-top: 0.35rem;
-  }
-
-  .dispatch-summary {
-    margin-top: 0.35rem;
-    font-size: var(--text-sm);
-    line-height: 1.55;
-  }
-
-  .lab-stage-grid {
-    display: grid;
-    grid-template-columns: 1.3fr 1fr;
-    gap: 3rem;
-    align-items: start;
-  }
-
-  .lab-item-title {
-    margin-top: 0.35rem;
-  }
-
-  .lab-item-summary {
-    margin-top: 0.35rem;
-    font-size: var(--text-sm);
-    line-height: 1.55;
-  }
-
-  .spread-grid {
-    display: grid;
-    grid-template-columns: 1.45fr 1fr;
-    gap: 3.5rem;
-    align-items: start;
-  }
-
-  .essay-row-title,
-  .note-row-title {
-    margin-top: 0.35rem;
-  }
-
-  .essay-row-main p + h3 + p {
-    margin-top: 0.45rem;
-    max-width: 56ch;
-  }
-
-  .video-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2.25rem;
-    align-items: start;
-  }
-
-  .video-poster-link {
-    display: block;
-    background-color: var(--bg-ink);
-    border: 1px solid var(--border);
-  }
-
-  .video-poster-frame {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
-
-  .video-poster-frame.is-wide img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .video-poster-frame.is-vertical img {
-    height: 100%;
-    width: auto;
-    object-fit: contain;
-  }
-
-  .video-meta {
-    margin-top: 0.9rem;
-  }
-
-  .video-title {
-    margin-top: 0.35rem;
-  }
-
-  .video-title a:hover {
-    color: var(--accent);
-  }
-
-  .video-summary {
-    margin-top: 0.4rem;
-    font-size: var(--text-sm);
-    line-height: 1.55;
-  }
-
-  @media (max-width: 960px) {
-    .lead-grid,
-    .lab-stage-grid,
-    .spread-grid {
-      grid-template-columns: 1fr;
+  @media(max-width:660px) {
+    .encounter {min-height:clamp(580px,79svh,750px);padding:clamp(118px,15.6svh,159px) 1rem max(195px,26svh);}
+    .river img {object-fit:cover;object-position:50% 100%;}
+    h1 {font-size:clamp(2.95rem,13.35vw,4rem);line-height:1.26;letter-spacing:.065em;padding-left:.065em;}
+    h1 span {display:block;}
+    #signature {font-size:clamp(1.2rem,5vw,1.52rem);margin-top:.84rem;}
+    .invitation span {display:block;padding-left:.85em;}
+    .invitation {padding:0;max-width:18em;line-height:1.76;font-size:1rem;margin-top:1.3rem;}
+    .start {margin-top:1.4rem;gap:clamp(.8rem,4.8vw,1.55rem);}
+    .begin {min-height:50px;padding:.72rem 1.12rem .72rem 1.35rem;gap:.57rem;font-size:.96rem;}
+    .introduce {font-size:.94rem;gap:.26rem;}
+    #weekly-title {margin-top:.04rem;font-size:.89rem;padding:.64rem .12rem;}
+    @media(max-width:359px) {
+      .start {gap:.7rem;}
+      .begin {padding-inline:1rem .82rem;gap:.35rem;font-size:.9rem;}
+      .introduce {font-size:.865rem;}
     }
-
-    .lead-feature {
-      padding: 1.75rem 0 2rem 0;
-      border-right: 0;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .dispatch-col {
-      padding: 1.75rem 0 1rem 0;
-    }
-
-    .video-grid {
-      grid-template-columns: 1fr;
-      gap: 2.5rem;
-    }
+    [data-line="hands"] h1 span+span {margin-right:0;padding-left:.85em;}
+    [data-line="story"] h1 {font-size:clamp(1.36rem,6.9vw,2.38rem);line-height:1.52;letter-spacing:-.04em;}
+    [data-line="story"] #signature {margin-top:1.4rem;}
+    [data-line="story"] .start {margin-top:2.6rem;}
+    [data-line="wonder"] h1 {font-size:clamp(2.9rem,12.5vw,4.5rem);line-height:1.13;padding:0;}
+    [data-line="wonder"] #signature {font-size:1.08rem;max-width:17em;white-space:pre-line;margin:1.3rem auto 0;text-wrap:pretty;}
+    .story {grid-template-columns:1fr;gap:1.5rem;padding-top:2.25rem;}
+    .engraving {width:77%;max-width:310px;justify-self:center;}
+    .scene {max-width:none;}
+    .scene h2 {margin-bottom:.8rem;}
+    .s-head {padding-bottom:.65rem;}
+    .meet-row {padding:1.3rem;display:grid;grid-template-columns:1fr auto;gap:.5rem 1rem;}
+    .meet-row strong {font-size:1.18rem;}
+    .meet-mark {display:none;}
+    .meet-link {grid-column:1/-1;margin:0;}
+    .meet-row>span:first-of-type {grid-column:1/-1;}
+    .row,#home-posts :global(.fresh) {grid-template-columns:1fr auto;gap:.55rem;padding-block:1.25rem;}
+    #home-posts :global(h3) {grid-column:1/-1;line-height:1.5;}
+    #home-posts :global(svg) {grid-area:1/2;color:var(--accent);}
+  }
+  @media(max-width:660px) and (max-height:700px) {
+    .encounter {padding-top:110px;padding-bottom:180px;}
+    h1 {font-size:11.9vw;}
+    .invitation {margin-top:.88rem;}
+    .begin {margin-top:.9rem;}
   }
 </style>

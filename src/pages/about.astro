@@ -1,176 +1,108 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Arrow from '../components/Arrow.astro';
+import LensMark from '../components/LensMark.astro';
 import { siteConfig } from '../site.config';
+import { workingCover, englishLine } from '../utils/lines';
+const { brandName, email, wechatId } = siteConfig;
 ---
-
-<BaseLayout title="关于" description={`关于 ${siteConfig.brandName} 与联系方式。`}>
-  <section class="band-light about-page">
-    <div class="container">
-      <header class="about-head">
-        <h1 class="page-h1">关于 {siteConfig.brandName}</h1>
-        <p class="about-lead text-muted">
-          这是一个长期更新的个人数字工坊，用来存放值得反复翻看的文字、实验性小工具与影像创作。
-        </p>
+<BaseLayout title={siteConfig.about.label} description={siteConfig.description}>
+  <div class="about-ground">
+    <section class="container about">
+      <header>
+        <span class="mark"><LensMark /></span>
+        <h1>关于{brandName}</h1>
+        <p class="motto">{workingCover.first}，{workingCover.last}。</p>
+        <p class="english" lang="en">{englishLine}</p>
+        <p class="vision">{siteConfig.tagline}</p>
+        <a class="join" href={siteConfig.meeting.href}>看看下次碰面 <Arrow size={18}/></a>
       </header>
-
-      <div class="about-grid">
-        <div class="prose">
-          <h2>为什么要建一个独立工坊</h2>
-          <p>
-            社交平台适合分发和偶遇，但不适合结构化沉淀。一个独立域名加上可控的静态工程，让文章、短笔记、视频成片和可以亲手拖拽的小工具放进同一个秩序里。
-          </p>
-          <p>
-            所有内容都在本地完成编辑与归档，构建后直接部署到中国大陆服务器，不依赖境外字体或脚本节点，保证任何时刻都能秒开。
-          </p>
-
-          <h2>四个内容频道</h2>
-          <ul>
-            <li>文章：完整的主题思考、项目复盘与技术方法拆解。</li>
-            <li>笔记：读书摘录、操作清单与尚未展开的阶段性观察。</li>
-            <li>视频：影像作品、产品演示以及配套的文字备忘。</li>
-            <li>互动实验：可直接运行的独立网页、生成艺术或小型效率工具。</li>
-          </ul>
+      <div class="bio">
+        <p>{brandName} 是一个独立运营的跨行业社区，不限行业。每月办一场 30 到 40 人的线下分享会，找几个正在发生、有分歧的好话题，请不同领域的人坐在一起聊透。</p>
+        <h2>每场怎么聊？</h2>
+        <p>每次请 3 到 4 位分享者，每人讲 15 到 20 分钟自己亲手做过、有自己判断的事——不讲行业综述，也不推销产品。分享结束后留足时间自由交流，会后给到场的人发一页碰撞纪要。</p>
+        <p>报名很简单，只需说说你现在在做什么、为什么对这期话题感兴趣，也可以顺手选填推荐你来的朋友或一个能代表你做过的事的链接（论文、GitHub、产品或作品）。我们按背景和想法挑人，尽量让屋里既有做技术的，也有一线在用的和做生意的。场下看到值得深聊、彼此互补的人，主持人和投资团队会在会后私下跟进、帮忙牵线。</p>
+        <h2>为什么保留 Agent 可读与 A2A？</h2>
+        <p>除了线下见面，{brandName} 也按 <a href="/connect/network/">A2A 协议</a>和只读简报向个人 AI 开放。你可以随时<a href="/network/">让熟悉你的 AI 读一读社区</a>的往期纪要、文章和活动安排。随着个人 Agent 越来越普及，这层接口是为以后的跨行业找人和交流打底。</p>
+        <h2>投资和社区</h2>
+        <p>参加{brandName} 不需要融资计划。锦秋投资团队的同事也会以“投资人”身份参加分享会和自由交流，帮忙请分享者、认识聊得来的人。讨论不构成投资申请或承诺，正式投递 BP 请走<a href="https://www.jinqiucapital.com/agent" rel="noreferrer noopener" target="_blank">锦秋基金的投递渠道 ↗</a>。</p>
+        <div class="links">
+          <a href="/community/#write">写给{brandName} <Arrow size={15} angle={-45} /></a>
+          <a href="/rules/">规则与隐私</a>
+          <a href="/profile.json">社区资料 JSON</a>
+          {email && <a href={`mailto:${email}`}>{email} <Arrow angle={-45} size={16} /></a>}
+          {wechatId && <span>微信 {wechatId}</span>}
         </div>
-
-        <aside class="about-aside">
-          <div class="contact-block">
-            <h2>联系与订阅</h2>
-            <p class="text-muted contact-note">
-              有想法交流或项目协作，欢迎直接发邮件或加微信联系。
-            </p>
-
-            <dl class="contact-list">
-              <div class="contact-row">
-                <dt class="meta-line">电子邮箱</dt>
-                <dd class="contact-value">
-                  <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a>
-                  <button
-                    type="button"
-                    class="btn-subtle copy-btn"
-                    data-copy-value={siteConfig.email}
-                  >
-                    复制
-                  </button>
-                </dd>
-              </div>
-
-              <div class="contact-row">
-                <dt class="meta-line">微信号</dt>
-                <dd class="contact-value">
-                  <span>{siteConfig.wechatId}</span>
-                  <button
-                    type="button"
-                    class="btn-subtle copy-btn"
-                    data-copy-value={siteConfig.wechatId}
-                  >
-                    复制
-                  </button>
-                </dd>
-              </div>
-
-              <div class="contact-row">
-                <dt class="meta-line">全站订阅</dt>
-                <dd>
-                  <a href="/rss.xml" class="rss-link">RSS 2.0 Feed</a>
-                </dd>
-              </div>
-            </dl>
-          </div>
-        </aside>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 </BaseLayout>
-
 <style>
-  .about-page {
-    padding-top: clamp(2.5rem, 5vw, 4rem);
+  .about-ground {
+    background: linear-gradient(180deg, #f4f8fe 0%, #ffffff 42%);
+    min-height: calc(100svh - var(--header-height));
   }
-
-  .about-head {
-    padding-bottom: 2rem;
-    border-bottom: 1px solid var(--border-strong);
-    max-width: 72ch;
-  }
-
-  .about-lead {
-    margin-top: 0.85rem;
-  }
-
-  .about-grid {
+  .about {
     display: grid;
-    grid-template-columns: minmax(0, 65ch) 1fr;
-    gap: 4rem;
-    padding-top: 2.5rem;
+    grid-template-columns: .86fr 1.14fr;
+    gap: clamp(3rem, 7.5vw, 7.5rem);
     align-items: start;
+    padding-block: var(--section-pad);
   }
-
-  .contact-block {
-    border-top: 2px solid var(--ink);
-    padding-top: 1.5rem;
-  }
-
-  .contact-note {
-    margin-top: 0.65rem;
-    font-size: var(--text-sm);
-  }
-
-  .contact-list {
-    margin: 1.75rem 0 0;
-  }
-
-  .contact-row {
-    padding-block: 1rem;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .contact-row dd {
-    margin: 0.35rem 0 0;
-  }
-
-  .contact-value {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  .copy-btn {
-    padding: 0.25rem 0.65rem;
-    font-size: var(--text-sm);
-  }
-
-  .rss-link {
+  header { max-width: 24em; position: sticky; top: calc(var(--header-height) + 2.5rem); }
+  .mark :global(svg) { width: 68px; height: auto; display: block; margin-bottom: 1.7rem; }
+  h1, h2 { font-family: var(--font-serif); color: #10264b; }
+  h1 { font-weight: 640; font-size: clamp(2.1rem, 4.2vw, 3.65rem); letter-spacing: -.03em; line-height: 1.25; margin: 0; }
+  .motto {
+    font-family: var(--font-serif);
+    font-weight: 600;
+    font-size: clamp(1.2rem, 1.75vw, 1.5rem);
     color: var(--accent);
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    margin-top: 1.15rem;
+    line-height: 1.5;
   }
-
-  @media (max-width: 900px) {
-    .about-grid {
-      grid-template-columns: 1fr;
-      gap: 3rem;
-    }
+  .english {font:italic 425 1.24rem/1.5 var(--font-serif);color:#295894;margin-top:.28rem;}
+  .vision {
+    font-size: clamp(1.02rem, 1.3vw, 1.18rem);
+    margin-top: .55rem;
+    line-height: 1.8;
+    color: #3f546f;
+    text-wrap: pretty;
+  }
+  .join, .links a { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; }
+  .join {
+    margin-top: 1.75rem;
+    background: var(--accent);
+    color: white;
+    border-radius: 99px;
+    padding: .72rem 1.45rem;
+    font-weight: 540;
+    font-size: 1rem;
+    box-shadow: 0 5px 15px #1958b51a;
+    transition: background-color .18s, transform .18s var(--ease-out);
+  }
+  .join:hover { background: var(--accent-hover); transform: translateY(-1px); }
+  .bio { max-width: 36em; }
+  h2 { font-weight: 630; font-size: 1.38rem; margin: 2.15rem 0 .7rem; }
+  .bio p { line-height: 1.92; color: #36475e; text-wrap: pretty; }
+  p + p { margin-top: .85rem; }
+  .bio a { color: var(--accent); }
+  .bio p a { text-decoration: underline; text-decoration-color: #a9c4e8; text-underline-offset: 4px; }
+  .bio a:hover { color: var(--accent-hover); }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem 1.5rem;
+    font-size: .92rem;
+    margin-top: 2rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--border);
+  }
+  @media (max-width: 850px) {
+    .about { max-width: 40rem; grid-template-columns: 1fr; gap: 2rem; padding-block: 2.4rem 3.5rem; }
+    header { position: static; max-width: 100%; }
+    .mark { display: none; }
+    .join { margin-top: 1.25rem; }
+    h2 { font-size: 1.25rem; margin-top: 1.7rem; }
   }
 </style>
-
-<script>
-  const copyButtons = document.querySelectorAll<HTMLButtonElement>('[data-copy-value]');
-
-  copyButtons.forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      const value = btn.dataset.copyValue;
-      if (!value) return;
-      try {
-        await navigator.clipboard.writeText(value);
-        const original = btn.textContent;
-        btn.textContent = '已复制';
-        setTimeout(() => {
-          btn.textContent = original;
-        }, 1600);
-      } catch {
-        // Clipboard permission denied fallback
-      }
-    });
-  });
-</script>

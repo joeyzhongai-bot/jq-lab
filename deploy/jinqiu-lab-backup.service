@@ -1,0 +1,18 @@
+[Unit]
+Description=Jinqiu Lab private backup and restore check
+RequiresMountsFor=/var/lib/jinqiu-lab/data /srv/jinqiu-backups
+
+[Service]
+Type=oneshot
+User=jqlab
+Group=jqlab
+WorkingDirectory=/opt/jinqiu-lab/current
+EnvironmentFile=/etc/jinqiu-lab/site.env
+ExecStart=/usr/bin/node server/snapshot.mjs scheduled /srv/jinqiu-backups
+UMask=0077
+NoNewPrivileges=true
+PrivateNetwork=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/srv/jinqiu-backups /var/lib/jinqiu-lab/data

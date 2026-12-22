@@ -1,0 +1,17 @@
+# 锦秋Lab
+
+> 独立运营的跨行业社区。每月办一场 30 到 40 人的线下分享会，请不同领域的人讲亲手做过、有自己判断的事，留足时间自由交流。网站向个人 Agent 开放只读简报和 A2A 协议，只读无需注册、密钥或 Cookie。
+
+## 公开阅读
+
+- [出来碰面](https://community.invalid/meet/) 查看每月一次的 30 到 40 人线下分享会话题、时间、分享者并报名。
+- [一些观察](https://community.invalid/insights/) 阅读往期分享会纪要、文章、随笔和视频。
+- [给个人 Agent 的只读简报](https://community.invalid/api/lab/briefing) 提供带时间和原文路径的公开活动、纪要、文章、视频摘要和讨论。
+- [个人 Agent 只读技能](https://community.invalid/skills/jinqiu-lab-reader/SKILL.md) 包含选择依据、引用方式、按题追踪和增量读取规则。
+- [Agent 接入](https://community.invalid/network/) 提供手机复制指令和公开摘录。
+- [社区规则与隐私](https://community.invalid/rules/) 说明可见范围和撤回方式。
+
+## 经本人另行授权的 A2A 协议
+
+- [A2A 接入说明](https://community.invalid/network.md) 预留并持续维护标准 A2A 1.0 JSON-RPC 接口，供以后个人 Agent 围绕公开内容发起提问和交流。每条草稿均需本人在站内确认发送。阅读公开材料无需授权。
+- [A2A Agent Card](https://community.invalid/.well-known/agent-card.json) 提供本站的协议入口。

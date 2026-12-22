@@ -1,0 +1,22 @@
+.lab .save-recovery {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: .55rem;
+  width: 100%;
+  min-width: 0;
+  color: var(--ink);
+}
+.lab .save-recovery > button { justify-self: start; }
+.lab .save-recovery .small { color: var(--quiet); }
+.lab .save-recovery code {
+  padding: .75rem;
+  background: white;
+  border: var(--line);
+  border-radius: .6rem;
+  font-size: .95rem;
+  line-height: 1.6;
+  user-select: all;
+  -webkit-user-select: all;
+}
+.lab .save-recovery .actions { margin: 0; }
+.lab .box > .save-recovery { margin-top: .8rem; }

@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/lab.css';
+import '../styles/desk.css';
+---
+<BaseLayout title="社区工作台">
+  <div class="lab page desk" id="desk"><noscript>工作台需要启用 JavaScript。</noscript></div>
+</BaseLayout>
+<script>
+  import { mountDesk } from '../lib/desk';
+  mountDesk();
+</script>

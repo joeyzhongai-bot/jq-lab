@@ -1,0 +1,102 @@
+---
+import { sections } from '../site.config';
+import { brandName } from '../utils/brand.mjs';
+import { displayStoryKind, storyKinds } from '../utils/community.mjs';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Arrow from '../components/Arrow.astro';
+import { latestPosts } from '../utils/posts';
+const entries = await latestPosts();
+const tabs = [
+  { label: '全部', value: '' },
+  ...storyKinds.map(value=>({label:displayStoryKind(value),value})),
+];
+---
+<BaseLayout title={sections.insights.label} description={brandName+' 的研究、随笔和视频。'}>
+  <section class="container research">
+    <h1 class="page-h1-serif">{sections.insights.label}</h1>
+    <p class="intro">往期分享会纪要、文章、随笔和视频。</p>
+    <div class="segmented" role="group" aria-label="筛选内容">
+      {tabs.map((tab, i) =>
+        <button type="button" aria-pressed={!i} data-filter={tab.value}>{tab.label}</button>
+      )}
+    </div>
+    <ul class="ledger">
+      {entries.map(p =>
+        <li class="ledger-item" data-kind={p.type}>
+          <a href={p.href} class="ledger-link">
+            <div class="meta-line"><strong>{displayStoryKind(p.type)}</strong><time datetime={p.publishedAt.toISOString()}>{p.date}</time></div>
+            <div>
+              <h2 class="ledger-title">{p.title}</h2>
+              <p>{p.summary}</p>
+              <span class="meta-line">{p.meta}</span>
+            </div>
+            {p.type==='视频'&&'poster' in p?<img src={p.poster} width="180" height="102" alt="" loading="lazy"/>:<Arrow angle={-45} size={21}/>}
+          </a>
+        </li>
+      )}
+    </ul>
+    <template id="story-row">
+      <li class="ledger-item">
+        <a class="ledger-link"><div class="meta-line"><strong></strong><time></time></div>
+          <div><h2 class="ledger-title"></h2><p></p><span class="meta-line"></span></div>
+          <Arrow angle={-45} size={21}/>
+        </a>
+      </li>
+    </template>
+    <p class="empty" hidden>这一栏还没有发布内容。</p>
+  </section>
+</BaseLayout>
+
+<style>
+  .research { max-width: 1152px; padding-block: clamp(2.4rem, 5.5vw, 5rem) var(--section-pad); }
+  .research .intro {margin-top:1rem; color: var(--ink-muted);}
+  .segmented { margin-top: 1.9rem; gap: clamp(1rem,4vw,1.75rem); }
+  .segmented button { min-height: 48px; }
+  .segmented button[aria-pressed=true], strong { color: var(--accent); font-weight: 580; }
+  .ledger-link { display: grid; grid-template-columns: 16% 1fr auto; gap: 1.6rem; align-items: start; padding-block: 2.4rem; }
+  time { display: block; margin-top: .7rem; }
+  h2 { font: 650 var(--text-heading)/1.5 var(--font-serif); text-wrap: pretty; }
+  p { color: var(--ink-muted); margin-block: .65rem .95rem; max-width: 36em; }
+  img {border-radius:8px;object-fit:cover;}
+  @media (max-width: 700px) {
+    .ledger-link { grid-template-columns: 1fr auto; row-gap: .8rem; padding-block: 1.55rem; }
+    .ledger-link div + div { grid-column: 1/-1; }
+    .ledger-link :global(svg),img { grid-area: 1/2; }
+    img {width:92px;height:52px;}
+    time { display: inline; margin-left: 1rem; }
+  }
+</style>
+<script>
+  import {api,storyUrl,type Story} from '../lib/lab';
+  import {displayStoryKind} from '../utils/community.mjs';
+  const filters = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const ledger=document.querySelector<HTMLElement>('.research .ledger')!;
+  let current='';
+  function filter(value: string) {
+    current=value;
+    filters.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === value)));
+    let shown = 0;
+    ledger.querySelectorAll<HTMLElement>('[data-kind]').forEach(entry => {
+      entry.hidden = !!value && entry.dataset.kind !== value;
+      if (!entry.hidden) shown++;
+    });
+    document.querySelector<HTMLElement>('.research .empty')!.hidden = shown > 0;
+  }
+  filters.forEach(b => b.onclick = () => filter(b.dataset.filter!));
+  filter(location.hash==='#videos'?'视频':'');
+  api<{stories:Story[]}>('stories').then(({stories})=>{
+    const source=document.querySelector<HTMLTemplateElement>('#story-row')!;
+    for (const item of stories.reverse()) {
+      const row=source.content.firstElementChild!.cloneNode(true) as HTMLElement;
+      row.dataset.kind=item.kind;
+      row.querySelector('a')!.href=storyUrl(item.id);
+      row.querySelector('strong')!.textContent=displayStoryKind(item.kind);
+      row.querySelector('time')!.textContent=new Date(item.created).toLocaleDateString('zh-CN',{timeZone:'Asia/Shanghai'}).replaceAll('/','.');
+      row.querySelector('h2')!.textContent=item.title;
+      row.querySelector('p')!.textContent=item.intro;
+      row.querySelector('span')!.textContent=item.question?'有相关讨论':item.kind==='视频'?'播放视频':'阅读全文';
+      ledger.prepend(row);
+    }
+    filter(current);
+  }).catch(()=>{});
+</script>

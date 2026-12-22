@@ -1,69 +1,37 @@
-# 示例：中国大陆云服务器 Nginx 静态站点配置
-# 将本文件复制到 /etc/nginx/conf.d/personal-website.conf 并替换 domain.com 与证书路径
-
+# 将 lab.example.org 和证书路径改成正式站点的值。
+# 只代理给监听回环地址的 Node 服务，不为程序、数据目录或 /dist 设置静态 root。
 server {
     listen 80;
-    listen [::]:80;
-    server_name example.com www.example.com;
+    server_name lab.example.org;
+    return 301 https://lab.example.org$request_uri;
+}
 
-    # 申请并开启 HTTPS 后取消下方注释，将 HTTP 重定向至 HTTPS
-    # return 301 https://$host$request_uri;
-
-    root /var/www/joey-lab;
-    index index.html;
-
-    # Gzip 压缩，显著加快静态文本与本地字体传输
+server {
+    listen 443 ssl;
+    server_name lab.example.org;
+    ssl_certificate     /etc/letsencrypt/live/lab.example.org/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/lab.example.org/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    if ($host != lab.example.org) { return 421; }
+    access_log off;
+    server_tokens off;
+    client_body_timeout 90s;
+    client_max_body_size 256m;
     gzip on;
     gzip_vary on;
     gzip_min_length 1024;
-    gzip_types
-        text/plain
-        text/css
-        text/xml
-        text/javascript
-        application/javascript
-        application/json
-        application/xml
-        application/rss+xml
-        image/svg+xml
-        font/woff2;
-
-    # Astro 打包出的带哈希资产长期不可变缓存
-    location /_astro/ {
-        expires 1y;
-        add_header Cache-Control "public, max-age=31536000, immutable";
-        try_files $uri =404;
-    }
-
-    # 独立 HTML 实验沙盒按需验证缓存
-    location /experiments/ {
-        add_header Cache-Control "no-cache";
-        try_files $uri $uri/ =404;
-    }
-
-    # HTML 入口不设强缓存，确保每次发布立刻生效
+    gzip_types text/plain text/css text/javascript application/json application/javascript application/rss+xml application/xml image/svg+xml;
     location / {
-        add_header Cache-Control "no-cache";
-        try_files $uri $uri/ $uri/index.html =404;
-    }
-
-    error_page 404 /404.html;
-    location = /404.html {
-        internal;
+        proxy_pass http://127.0.0.1:4379;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header Forwarded "";
+        proxy_request_buffering off;
+        proxy_buffering off;
+        proxy_read_timeout 150s;
     }
 }
-
-# HTTPS 配置模板（使用 Certbot / acme.sh 签发证书后启用）
-# server {
-#     listen 443 ssl http2;
-#     listen [::]:443 ssl http2;
-#     server_name example.com www.example.com;
-#
-#     ssl_certificate /etc/letsencrypt/live/example.com/fullchain.pem;
-#     ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;
-#     ssl_protocols TLSv1.2 TLSv1.3;
-#
-#     root /var/www/joey-lab;
-#     index index.html;
-#     ...
-# }

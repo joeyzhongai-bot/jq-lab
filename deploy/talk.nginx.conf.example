@@ -1,0 +1,2 @@
+# 历史配置提示。社区、静态页面、Agent Card 与 AI 对谈现在统一走一个 Node 服务。
+# 请完整使用 nginx.conf.example 中的代理配置。不要单独暴露对话服务。

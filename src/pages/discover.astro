@@ -1,0 +1,19 @@
+---
+import { sections } from '../site.config';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { discoveryQuestion } from '../utils/discovery.mjs';
+import '../styles/lab.css';
+import '../styles/discover.css';
+---
+<BaseLayout title={sections.discover.label} description="介绍一件你擅长的事，看看能和另一个领域的人一起做什么。先预览，想加入时再决定公开什么。">
+  <div class="discovery-ground">
+    <div id="discovery" class="lab page narrow">
+      <h1>{discoveryQuestion}</h1>
+      <noscript>体验预览需要 JavaScript。也可以先<a href="/about/">了解我们</a>。</noscript>
+    </div>
+  </div>
+</BaseLayout>
+<script>
+  import {mountDiscovery} from '../lib/discover';
+  mountDiscovery();
+</script>

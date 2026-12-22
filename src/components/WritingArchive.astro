@@ -1,0 +1,80 @@
+---
+import { getCollection } from 'astro:content';
+import { formatDate, sortByDateDesc } from '../utils/content';
+import Arrow from './Arrow.astro';
+
+interface Props { channel: 'essays' | 'notes' }
+const { channel } = Astro.props;
+const isEssay = channel === 'essays';
+const label = isEssay ? '研究' : '随笔';
+const items = sortByDateDesc(await getCollection(channel)).filter(item => !item.data.archiveOnly);
+const topics = Array.from(new Set(items.map(item => item.data.topic)));
+---
+<section class:list={['band-light', 'archive', { essays: isEssay }]}>
+  <div class="container">
+    <header>
+      <h1 class="page-h1">{label}</h1>
+      {topics.length > 1 && (
+        <div class="segmented" role="group" aria-label={`按主题筛选${label}`}>
+          <button type="button" data-topic="" aria-pressed="true">全部</button>
+          {topics.map(topic => <button type="button" data-topic={topic} aria-pressed="false">{topic}</button>)}
+        </div>
+      )}
+    </header>
+    <ul class="ledger">
+      {items.map(({ id, data }) => (
+        <li class="ledger-item" data-category={data.topic}>
+          <a href={`/${channel}/${id}/`} class="ledger-link">
+            <time class="meta-line" datetime={data.publishedAt.toISOString()}>{formatDate(data.publishedAt)}</time>
+            <div>
+              <h2 class="ledger-title">{data.title}</h2>
+              <p class="text-muted">{data.summary}</p>
+              <p class="meta-line">
+                {data.topic}
+                {'readingMinutes' in data && data.readingMinutes ? ` · ${data.readingMinutes} 分钟` : ''}
+              </p>
+            </div>
+            {'cover' in data && data.cover && <img src={data.cover} alt="" loading="lazy" />}
+            <Arrow angle={-45} size={21} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .archive { padding-top: clamp(2.5rem, 5vw, 4.5rem); }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1.65rem; }
+  .ledger-link {
+    display: grid;
+    grid-template-columns: 12% minmax(0,1fr) 17% auto;
+    align-items: center;
+    gap: clamp(1.3rem, 3vw, 3rem);
+    padding-block: clamp(1.75rem, 3vw, 3rem);
+  }
+  .ledger-link div:not(:has(+ img)) { grid-column: 2 / 4; }
+  img { aspect-ratio: 16/10; width: 100%; object-fit: cover; border-radius: var(--radius-sm); }
+  .ledger-link :global(svg) { color: var(--ink-muted); transition: transform 180ms; }
+  .ledger-link:hover :global(svg) { color: var(--accent); transform: translate(2px,-2px); }
+  h2 { text-wrap: pretty; font-weight: 530; line-height: 1.45; }
+  .essays h2 { font-family: var(--font-serif); font-weight: 700; }
+  p { margin-top: 0.65rem; max-width: 60ch; }
+  @media (max-width: 900px) {
+    header { align-items: start; flex-direction: column; margin-bottom: 0; }
+    .ledger-link { grid-template-columns: 1fr auto; gap: 0.6rem; }
+    .ledger-link div, .ledger-link div:not(:has(+ img)), img { grid-column: 1 / -1; }
+    .ledger-link :global(svg) { grid-column: 2; grid-row: 1; }
+    img { margin-top: 0.4rem; max-height: 220px; aspect-ratio: 2.1 / 1; }
+  }
+</style>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-topic]');
+  const items = document.querySelectorAll<HTMLLIElement>('[data-category]');
+  buttons.forEach(button => button.addEventListener('click', () => {
+    const topic = button.dataset.topic;
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    items.forEach(item => item.hidden = !!topic && item.dataset.category !== topic);
+  }));
+</script>

@@ -1,0 +1,14 @@
+---
+import { sections } from '../site.config';
+import {brandName} from '../utils/brand.mjs';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/lab.css';
+import '../styles/meet.css';
+---
+<BaseLayout title={sections.meeting.label} description={brandName+' 每月线下见一次。每次选一个话题，带一段自己的经历来聊。'}>
+  <div class="lab page narrow monthly" id="meet"><noscript>每月线下见一次。请启用 JavaScript 查看安排与报名。</noscript></div>
+</BaseLayout>
+<script>
+  import {mountMeeting} from '../lib/meet';
+  mountMeeting();
+</script>

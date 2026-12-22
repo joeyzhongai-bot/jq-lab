@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /desk/
+Disallow: /me/
+Disallow: /room/
+Disallow: /talk/
+Allow: /api/lab/briefing
+Disallow: /api/lab/

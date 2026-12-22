@@ -1,0 +1,244 @@
+---
+import ReplyTools from './ReplyTools.astro';
+import ContactMenu from './ContactMenu.astro';
+import Arrow from './Arrow.astro';
+---
+<div class="pitch">
+  <button type="button" class="start" aria-controls="home-intro">聊聊 <Arrow size={18} /></button>
+  <a class="resume" href="/talk/" hidden>继续上次对话 <Arrow size={19} /></a>
+  <form id="home-intro" data-pitch method="post" action="/talk/">
+    <div class="composer">
+      <ReplyTools home />
+      <div class="entry">
+            <ContactMenu />
+        <button id="attach" class="attach" type="button" aria-label="上传项目材料" title="上传 PDF、PPTX、DOCX、TXT 或 Markdown">
+          <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m20.4 11.1-8.8 8.8a6 6 0 0 1-8.5-8.5l8.8-8.8a4 4 0 1 1 5.7 5.7l-8.8 8.8a2 2 0 0 1-2.8-2.8l8.2-8.2"/></svg>
+        </button>
+        <input type="file" hidden accept=".pdf,.docx,.pptx,.md,.txt" />
+        <textarea rows="1" aria-label="介绍自己，或粘贴 AI 写的介绍" placeholder="粘贴 AI 写的介绍，或自己写" enterkeyhint="send"></textarea>
+        <button class="go" type="submit" aria-label="开始聊项目"><Arrow size={22} angle={-90} /></button>
+      </div>
+    </div>
+    <button type="button" class="remove" hidden>移除材料</button>
+    <div class="feedback" role="status"></div>
+  </form>
+  <div class="routes">
+    <a class="talk" href="/community/#write">写给锦秋Lab <Arrow size={16} angle={-45} /></a>
+  </div>
+</div>
+<style>
+  .start { display: none; }
+  .pitch { pointer-events: auto; width: min(100%, 28rem); }
+  .entry { display: flex; align-items: flex-end; gap: .35rem; padding: .5rem; }
+  .composer :global(.reply-tools) { margin: 0 1.15rem; }
+  .composer {
+    border: 1px solid #bccce5; border-radius: 1.35rem;
+    background: var(--bg);
+    box-shadow: 0 8px 28px -10px #225bba29, 0 2px 4px #132b4e05;
+    transition: border-color 180ms, box-shadow 180ms;
+  }
+  .composer:focus-within { border-color: var(--accent); box-shadow: 0 6px 24px -8px #225bba45; }
+  button { border: 0; background: transparent; color: var(--ink-muted); padding: 0; cursor: pointer; }
+  .entry button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+  .attach:hover { color: var(--accent); background: var(--bg-subtle); }
+  .entry .go { color: white; background: var(--accent); transition: background-color 160ms; }
+  .go:hover { background: var(--accent-hover); }
+  .go:disabled { opacity: .55; cursor: wait; }
+  textarea {
+    align-self: center; flex: 1; min-width: 0;
+    font: 400 1rem/1.55 var(--font-sans); color: var(--ink); padding: 0.55rem 0;
+    border: none; background: transparent; resize: none; outline: none;
+    min-height: 44px; max-height: min(25vh, 200px);
+  }
+  textarea::placeholder { color: #647287; }
+  .routes, .routes a { display: flex; align-items: center; font-size: var(--text-sm); }
+  .routes { gap: 1.55rem; margin: 0.35rem 0 0 0.65rem; }
+  .routes a { min-height: 44px; gap: 0.4rem; font-weight: 520; color: var(--accent); }
+  .routes[hidden] { display: none; }
+  .routes a:hover { color: var(--accent-hover); }
+  .remove, .feedback:not(:empty) { font-size: var(--text-sm); margin: 0.45rem 0.65rem 0; color: var(--ink-muted); }
+  .remove { min-height: 38px; text-decoration: underline; color: var(--accent); }
+  @media (max-width: 980px) {
+    .entry { gap: 0.12rem; padding: 4px; }
+    textarea::placeholder { font-size: var(--text-sm); }
+  }
+  .resume:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: .75rem; min-height: 54px; color: var(--accent); font-weight: 550; background: var(--bg); border: 1px solid #bccce5; border-radius: 2rem; }
+  @media (max-width: 900px) {
+    .entry .attach, .routes, .pitch:not(.editing) form { display: none; }
+    .pitch:not(.editing) .start:not([hidden]), .pitch .resume:not([hidden]) {
+      display: inline-flex; justify-content: center; align-items: center; gap: .75rem;
+      border: 0; border-radius: 2rem; padding: .8rem 1.8rem;
+      width: auto; min-width: 8.75rem; min-height: 50px;
+      font-size: 1rem; font-weight: 520; background: var(--accent); color: white;
+      transition: background-color 160ms, transform 160ms;
+    }
+    .pitch .start:active, .pitch .resume:active { background: var(--accent-hover); transform: scale(.97); }
+    .entry { padding: 6px; }
+    .composer :global(.reply-tools) { margin-inline: 1rem; }
+    .feedback, .remove { text-align: left; }
+    textarea::placeholder { font-size: .94rem; }
+  }
+</style>
+<script>
+  import { replyTools } from '../scripts/reply-tools';
+  import { pastedInstruction } from '../utils/talk-prompts.mjs';
+  import { extractProject, projectLimit } from '../scripts/project-file';
+
+  const form = document.querySelector<HTMLFormElement>('[data-pitch]')!;
+  const pitch = form.closest<HTMLElement>('.pitch')!;
+  const start = pitch.querySelector<HTMLButtonElement>('.start')!;
+  const phone = matchMedia('(max-width: 900px)');
+  const field = form.querySelector('textarea')!;
+  replyTools(form, field);
+  const picker = form.querySelector('input')!;
+  const attach = form.querySelector<HTMLButtonElement>('.attach')!;
+  const send = form.querySelector<HTMLButtonElement>('.go')!;
+  const remove = form.querySelector<HTMLButtonElement>('.remove')!;
+  const note = form.querySelector<HTMLElement>('[role=status]')!;
+  const resume = document.querySelector<HTMLAnchorElement>('.pitch .resume')!;
+  const entry = 'jqlab-talk-session';
+  let original = '';
+  let busy = false;
+
+  function hasSession() {
+    try { return !!sessionStorage.getItem(entry); } catch { return false; }
+  }
+  function resize() {
+    if (form.hidden) return;
+    field.style.height = 'auto';
+    field.style.height = Math.max(44, field.scrollHeight) + 'px';
+    const excess = field.value.length - projectLimit;
+    const warning = pastedInstruction(field.value);
+    send.disabled = busy || excess > 0 || !!warning;
+    if (!busy) note.textContent = warning || (excess > 0 ? '请删减 ' + excess + ' 字。' : field.value.trim()
+      ? '核对后再发送，社区 AI 会读这段文字。' : '');
+  }
+  function wait(message = '') {
+    note.textContent = message;
+    busy = !!message;
+    field.readOnly = attach.disabled = remove.disabled = send.disabled = busy;
+    for (const item of form.querySelectorAll<HTMLButtonElement>('.more, .reply-tools button')) item.disabled = busy;
+  }
+  function refresh() {
+    const started = hasSession();
+    start.hidden = started;
+    resume.hidden = !started;
+    if (started) pitch.classList.remove('editing');
+    form.hidden = started;
+    document.querySelector<HTMLElement>('.routes')!.toggleAttribute('hidden', started);
+    field.enterKeyHint = remove.hidden ? 'send' : 'enter';
+  }
+  // Mobile Safari can shrink only the visual viewport when the keyboard opens.
+  const viewport = window.visualViewport;
+  const hero = pitch.closest<HTMLElement>('[data-hero-stage]')!;
+  function fitKeyboard() {
+    if (phone.matches && pitch.classList.contains('editing') && viewport?.scale === 1) {
+      hero.style.setProperty('--available-height', viewport.height + 'px');
+      hero.toggleAttribute('data-keyboard', viewport.height < 530);
+    } else {
+      hero.style.removeProperty('--available-height');
+      hero.removeAttribute('data-keyboard');
+    }
+  }
+  viewport?.addEventListener('resize', fitKeyboard);
+  field.addEventListener('focus', fitKeyboard);
+  start.onclick = () => {
+    if (hasSession()) { location.assign('/talk/'); return; }
+    pitch.classList.add('editing');
+    resize();
+    field.focus();
+  };
+  function closeEmpty() {
+    if (!busy && !field.value && remove.hidden && !pitch.querySelector('dialog[open]')) {
+      pitch.classList.remove('editing');
+      fitKeyboard();
+    }
+  }
+  document.addEventListener('pointerdown', event => {
+    if (!pitch.contains(event.target as Node)) closeEmpty();
+  });
+  field.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !event.isComposing && phone.matches && !field.value) {
+      closeEmpty();
+      start.focus();
+    }
+  });
+  phone.addEventListener('change', () => {
+    fitKeyboard();
+    if (field.value || busy || !remove.hidden || document.activeElement === field) pitch.classList.add('editing');
+  });
+  refresh();
+  new ResizeObserver(() => {
+    if (!form.hidden) field.placeholder = field.clientWidth < 205 ? '粘贴介绍，或自己写' : '粘贴 AI 写的介绍，或自己写';
+  }).observe(field);
+  window.addEventListener('pageshow', () => { wait(); refresh(); fitKeyboard(); resize(); });
+  field.addEventListener('input', resize);
+  // Some mobile input methods finish composing just before the Enter event.
+  let lastComposition = -Infinity;
+  field.addEventListener('compositionend', event => { lastComposition = event.timeStamp; });
+  field.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || !remove.hidden || event.isComposing || event.shiftKey) return;
+    if (event.timeStamp - lastComposition < 60) { event.preventDefault(); return; }
+    if (field.value.trim()) {
+      event.preventDefault();
+      form.requestSubmit();
+    }
+  });
+  attach.onclick = () => {
+    if (hasSession()) { note.textContent = '请先点「继续上次对话」，结束后再上传新项目。'; return; }
+    if (!remove.hidden) { note.textContent = '请先移除原材料，再选另一份。'; return; }
+    picker.click();
+  };
+  picker.onchange = async () => {
+    const file = picker.files?.[0];
+    if (!file || busy) return;
+    wait('正在本机读取文字…');
+    try {
+      const { text, blank } = await extractProject(file);
+      original = field.value;
+      field.value = (original ? original + '\n\n' : '') + text;
+      remove.hidden = false;
+      field.enterKeyHint = 'enter';
+      wait(); resize();
+      if (!send.disabled) note.textContent = (blank ? blank + ' 页未读到文字。' : '') + '请核对提取的文字，点箭头发送给 社区 AI。原文件不会上传。';
+      field.scrollTop = 0;
+    } catch (error) { finish(error instanceof Error ? error.message : '无法读取这份材料。'); }
+    finally { picker.value = ''; }
+  };
+  function finish(message: string) {
+    wait();
+    note.textContent = message;
+    send.disabled = field.value.length > projectLimit || !!pastedInstruction(field.value);
+  }
+  remove.onclick = () => { field.value = original; original = ''; remove.hidden = true; field.enterKeyHint = 'send'; resize(); field.focus(); };
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (busy || send.disabled || pastedInstruction(field.value)) return;
+    const project = field.value.trim();
+    if (!project) {
+      if (phone.matches) field.focus();
+      else location.assign('/talk/');
+      return;
+    }
+    if (hasSession()) { note.textContent = '上次对话还在进行，请先继续或结束那次对话。'; return; }
+    if (project.length < 5) { note.textContent = '多讲一点吧，至少写 5 个字。'; field.focus(); return; }
+    wait('社区 AI 正在读你的介绍…');
+    try {
+      // Verify storage before starting a session that has to survive navigation.
+      sessionStorage.setItem('jqlab-storage-test', '1');
+      sessionStorage.removeItem('jqlab-storage-test');
+      const res = await fetch('/api/talk/start', {
+        method:'POST', headers: { 'Content-Type':'application/json' }, credentials:'omit', redirect:'error',
+        body: JSON.stringify({ project }), signal: AbortSignal.timeout(120000),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.token) { finish(data.error || '暂时无法对话。'); return; }
+      sessionStorage.setItem(entry, data.token);
+      field.value = original = '';
+      remove.hidden = true;
+      location.assign('/talk/');
+    } catch {
+      finish('没有连上。文字还在，可稍后重试或从「聊项目」进入。');
+    }
+  };
+</script>

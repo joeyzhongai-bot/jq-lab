@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily Jinqiu Lab backup and restore check
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Persistent=true
+Unit=jinqiu-lab-backup.service
+
+[Install]
+WantedBy=timers.target

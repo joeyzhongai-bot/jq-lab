@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/lab.css';
+---
+<BaseLayout title="我的">
+  <div id="my" class="lab page narrow"><noscript>查看自己的消息需要启用 JavaScript。</noscript></div>
+</BaseLayout>
+<script>
+  import { mountMe } from '../lib/me';
+  mountMe();
+</script>

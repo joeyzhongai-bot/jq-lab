@@ -1,0 +1,56 @@
+.lab.page.desk {max-width:49rem;}
+.desk h1 {font-size:clamp(1.7rem,3vw,2.2rem);}
+.desk h2+p,.desk .box h3+p,.desk .box p {margin-top:.55rem;}
+.desk .metrics {display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-block:1.25rem;}
+.desk .metrics>div {display:grid;gap:.3rem;}
+.desk .metrics strong {font-size:2rem;color:var(--accent);font-weight:550;}
+.desk .metrics span {font-size:.86rem;color:var(--quiet);}
+.desk .upload {width:100%;max-height:55vh;background:#0b1323;border-radius:10px;}
+@media(max-width:650px) {
+  .desk .twins,.desk .metrics {grid-template-columns:1fr;}
+  .desk .metrics {grid-template-columns:1fr 1fr;gap:.6rem;}
+  .desk .tabs {justify-content:space-between;gap:0;}
+  .desk .tabs a {font-size:clamp(.78rem,3.65vw,.94rem);}
+  .desk .tabs sup {font-size:.7rem;}
+}
+.desk .origins {width:100%;border-collapse:collapse;font-size:clamp(.83rem,3.7vw,.94rem);margin:.4rem 0 .8rem;font-variant-numeric:tabular-nums;}
+.desk .origins :is(th,td) {text-align:right;padding:.55rem 0;border-bottom:var(--line);font-weight:450;}
+.desk .origins th:first-child {text-align:left;max-width:6em;}
+.desk .origins thead th {color:var(--quiet);font-weight:550;}
+.desk .references {max-height:15rem;overflow:auto;overscroll-behavior:contain;}
+.desk .ops-filter {display:grid;align-items:center;grid-template-columns:minmax(11rem,2fr) minmax(0,3fr);gap:.8rem;}
+.desk .ops-filter~section,.desk .ops-filter+.stack {margin-top:.5rem;}
+.desk .ops-filter>button {justify-self:start;}
+.desk :is(.twins,.ops-filter)>* {min-width:0;}
+.desk .caption {overflow-wrap:anywhere;}
+.desk .today {padding:1rem 1.15rem;background:var(--wash,#f1f6fa);border-radius:1rem;overflow-wrap:anywhere;}
+.desk .today .fold {margin:0;}
+.desk .today .between {gap:.3rem 1rem;margin-block:.5rem;}
+.desk .today h2 {margin-bottom:.45rem;}
+.desk #waiting {scroll-margin-top:6rem;}
+.desk .lab-form :is(input[type=datetime-local],input[type=file]) {max-width:100%;}
+.desk :is(.notice,.quote,.box) {overflow-wrap:anywhere;}
+.desk input::-webkit-date-and-time-value {text-align:left;}
+@media(max-width:650px){
+  .lab.desk .tabs {display:flex;justify-content:flex-start;gap:0 1.05rem;}
+  .lab.desk .tabs a {font-size:.923rem;min-height:44px;gap:.15rem;}
+  .desk .ops-filter {grid-template-columns:minmax(0,1fr);gap:.7rem;}
+  .desk .ops-filter select {max-width:100%;}
+  .desk .metrics {margin-block:1rem;}
+  .desk .metrics strong {font-size:1.65rem;}
+  .desk .metrics span {font-size:.89rem;}
+}
+@media(max-width:520px) {
+  .lab.page.desk {padding-top:1.45rem;}
+  .lab.desk .tabs {display:grid;grid-template-columns:1.35fr repeat(6,1fr);gap:0;margin-top:.85rem;}
+  .lab.desk .tabs a {position:relative;justify-content:center;font-size:clamp(.78rem,3.55vw,.94rem);}
+  .lab.desk .tabs sup {position:absolute;top:.33rem;right:0;border-radius:1rem;width:5px;height:5px;font-size:0;background:var(--accent);}
+  .lab.desk .tabs+.stack {margin-top:1rem;}
+  .lab.desk .ops-filter {grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:.55rem;}
+  .lab.desk .ops-filter:has(>:only-child) {grid-template-columns:minmax(0,1fr);}
+  .lab.desk .ops-filter :is(select,input) {font-size:1rem;padding-left:.65rem;}
+  .lab.desk .ops-filter select {background-position:right .45rem center;padding-right:1.65rem;}
+  .lab.desk .ops-filter:has(>select[aria-label="运营工作"]) {grid-template-columns:minmax(0,1fr);}
+  .lab.desk .ops-filter:has(>select[aria-label="运营工作"]) select:nth-child(2) {font-size:.92rem;color:var(--quiet);border:none;min-height:40px;padding-block:.3rem;}
+  .lab.desk .ops-filter~section,.lab.desk .ops-filter+.stack {margin-top:0;}
+}

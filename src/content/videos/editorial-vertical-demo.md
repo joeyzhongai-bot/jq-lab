@@ -1,13 +1,12 @@
 ---
 title: 竖屏社论影像排版测试（9:16）
-summary: 演示竖屏短视频在网站放映室中的容器适配方式，保留完整画面比例而不裁切主体。
+summary: 竖幅海报保留 9:16 原始构图。这里展示的是画幅效果，暂时没有正片。
 publishedAt: 2026-12-13
 duration: 01:45
 aspect: 9:16
 videoType: external
-externalUrl: https://www.bilibili.com/
-platformLabel: Bilibili / 视频号
-poster: /posters/video-vertical.svg
+demo: true
+poster: /posters/video-vertical.jpg
 featured: true
 ---
 

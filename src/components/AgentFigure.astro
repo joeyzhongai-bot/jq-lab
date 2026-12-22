@@ -1,0 +1,41 @@
+---
+const loops = Array.from({length:32},(_,i)=>i);
+const channels = Array.from({length:15},(_,i)=>i-7);
+---
+<svg viewBox="0 0 600 220" fill="none" class="agent-art" aria-hidden="true">
+  <defs>
+    <linearGradient id="bridge" x1="0" x2="1" y1="0" y2="0">
+      <stop stop-color="#16409a" stop-opacity="0"/><stop offset="0.3" stop-color="#235dbb"/>
+      <stop offset="0.7" stop-color="#548db9"/><stop offset="1" stop-color="#279492" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="pearl" cx=".35" cy=".3" r=".75">
+      <stop stop-color="#fff"/><stop offset=".3" stop-color="#d9ecff"/><stop offset="1" stop-color="#2063bb"/>
+    </radialGradient>
+  </defs>
+  <g stroke="url(#bridge)" stroke-width=".85" opacity=".55">
+    {channels.map(n=><path d={`M112 ${110+n*8} C220 ${110+n*8}, 224 ${110-n*4}, 300 ${110-n*1.8} S390 ${110+n*9},488 ${110+n*7}`}/>)}
+  </g>
+  <g transform="translate(115 110) rotate(-24)" stroke="#124fae">
+    {loops.map(i=><ellipse cx="0" cy="0" rx={83-i*.9} ry={24+i*1.25} stroke-width="1.1" opacity={.35+i*.017} transform={`rotate(${i*6.6})`}/>)}
+  </g>
+  <g transform="translate(485 110) rotate(25)" stroke="#117780">
+    {loops.map(i=><ellipse cx={Math.sin(i*.19)*8} cy={Math.cos(i*.19)*12} rx={81-i*1.42} ry={29+i*1.14} stroke-width="1.1" opacity={.35+i*.017} transform={`rotate(${i*-5})`}/>)}
+  </g>
+  <g class="signal">
+    <circle r="14" fill="#bedfff" opacity=".45"/><circle r="7" fill="url(#pearl)" stroke="#164fb1"/>
+  </g>
+</svg>
+<style>
+  .agent-art {width:100%;max-width:590px;margin:auto;overflow:visible;}
+  .signal {transform:translate(300px,110px);}
+  @media(prefers-reduced-motion:no-preference) {
+    .signal { animation: relay 7s var(--ease-out) infinite; }
+  }
+  @keyframes relay {
+    0%,100% {transform:translate(115px,110px);opacity:0;}
+    5% {opacity:1;}
+    24%,35% {transform:translate(300px,110px);opacity:1;}
+    48%,56% {transform:translate(485px,110px);opacity:.5;}
+    74%,83% {transform:translate(300px,110px);opacity:1;}
+  }
+</style>

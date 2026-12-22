@@ -1,0 +1,10 @@
+---
+interface Props { title: string }
+const { title } = Astro.props;
+// Offer word boundaries to the browser without putting spaces into the title.
+const words = Array.from(new Intl.Segmenter('zh-CN', { granularity: 'word' }).segment(title));
+---
+<span>{words.map(({ segment, isWordLike }, i) => <>{i > 0 && isWordLike && <wbr />}{segment}</>)}</span>
+<style>
+  span { word-break: keep-all; overflow-wrap: anywhere; }
+</style>

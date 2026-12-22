@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>信号场与等高线实验 · JOEY LAB</title>
+    <title>信号场与等高线实验 · 锦秋Lab</title>
     <style>
       :root {
-        --bg: #0b0d0f;
-        --panel: #14171b;
+        --bg: #070d16;
+        --panel: #121820;
         --ink: #f4f5f6;
         --muted: #98a0aa;
-        --accent: #e25845;
+        --accent: #91d2ff;
         --border: rgba(244, 245, 246, 0.16);
       }
 
@@ -25,7 +25,8 @@
         color: var(--ink);
         font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
         display: grid;
-        grid-template-rows: auto 1fr;
+        grid-template-rows: auto minmax(210px, 1fr);
+        height: 100dvh;
       }
 
       .toolbar {
@@ -49,7 +50,9 @@
 
       .segmented {
         display: inline-flex;
-        border: 1px solid rgba(244, 245, 246, 0.28);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        overflow: hidden;
       }
 
       .segmented button {
@@ -58,7 +61,8 @@
         border: 0;
         border-right: 1px solid var(--border);
         color: var(--muted);
-        padding: 0.35rem 0.8rem;
+        padding: 0.5rem 0.8rem;
+        white-space: nowrap;
         font: inherit;
         cursor: pointer;
       }
@@ -87,7 +91,8 @@
       .action-btn {
         appearance: none;
         background: var(--accent);
-        color: #fff;
+        color: var(--bg);
+        border-radius: 6px;
         border: 0;
         padding: 0.45rem 0.95rem;
         font: inherit;
@@ -96,17 +101,28 @@
       }
 
       .action-btn:hover {
-        background: #c83e2b;
+        background: var(--ink);
       }
 
       .stage {
         position: relative;
         width: 100%;
-        height: 100%;
-        min-height: 360px;
+        min-height: 0;
+      }
+
+      @media (max-width: 730px) {
+        .toolbar { padding: 0.75rem; gap: 0.7rem; }
+        .controls { flex: 1 0 100%; gap: 0.75rem; }
+        .segmented { width: 100%; }
+        .segmented button { padding-inline: 0.2rem; flex: 1; }
+        label { flex: 1; white-space: nowrap; }
+        input[type='range'] { width: 100%; min-width: 48px; margin: 0; }
+        .action-btn { padding-inline: 0.7rem; }
       }
 
       canvas {
+        position: absolute;
+        inset: 0;
         width: 100%;
         height: 100%;
         display: block;
@@ -152,6 +168,10 @@
       let preset = 'contour';
       let pointer = { x: 0.5, y: 0.5 };
       let time = 0;
+      let frame = 0;
+      const motion = matchMedia('(prefers-reduced-motion: reduce)');
+      if (motion.matches) speedInput.value = '0';
+      let onScreen = true;
 
       function resize() {
         const rect = canvas.getBoundingClientRect();
@@ -171,7 +191,7 @@
         const px = pointer.x * w;
         const py = pointer.y * h;
 
-        ctx.fillStyle = '#0b0d0f';
+        ctx.fillStyle = '#070d16';
         ctx.fillRect(0, 0, w, h);
 
         ctx.strokeStyle = 'rgba(244, 245, 246, 0.05)';
@@ -193,7 +213,7 @@
           for (let i = 1; i <= density; i++) {
             const baseY = (i / (density + 1)) * h;
             const highlight = i === Math.floor(density * 0.5);
-            ctx.strokeStyle = highlight ? '#e25845' : 'rgba(244, 245, 246, 0.42)';
+            ctx.strokeStyle = highlight ? '#91d2ff' : 'rgba(244, 245, 246, 0.42)';
             ctx.lineWidth = highlight ? 1.8 : 1;
             ctx.beginPath();
             for (let x = 0; x <= w; x += 5) {
@@ -220,7 +240,7 @@
               const dist = Math.hypot(dx, dy);
               const angle = Math.atan2(dy, dx) + Math.sin(dist * 0.015 - time) * 0.9;
               const len = 10 + Math.exp(-dist / 220) * 14;
-              ctx.strokeStyle = dist < 130 ? '#e25845' : 'rgba(244, 245, 246, 0.46)';
+              ctx.strokeStyle = dist < 130 ? '#91d2ff' : 'rgba(244, 245, 246, 0.46)';
               ctx.lineWidth = dist < 130 ? 1.6 : 1;
               ctx.beginPath();
               ctx.moveTo(x, y);
@@ -239,7 +259,7 @@
               const d2 = Math.hypot(x - (w - px), y - (h - py));
               const v = Math.sin(d1 * 0.04 - time * 1.5) + Math.cos(d2 * 0.04 - time);
               const radius = Math.max(1.2, 2.8 + v * 1.8);
-              ctx.fillStyle = v > 1.05 ? '#e25845' : 'rgba(244, 245, 246, 0.55)';
+              ctx.fillStyle = v > 1.05 ? '#91d2ff' : 'rgba(244, 245, 246, 0.55)';
               ctx.beginPath();
               ctx.arc(x, y, radius, 0, Math.PI * 2);
               ctx.fill();
@@ -247,21 +267,44 @@
           }
         }
 
-        time += speed;
-        requestAnimationFrame(render);
+        if (speed && onScreen && !document.hidden) {
+          time += speed;
+          frame = requestAnimationFrame(render);
+        }
       }
 
+      function redraw() {
+        cancelAnimationFrame(frame);
+        render();
+      }
       presetBtns.forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.preset === preset));
         btn.addEventListener('click', () => {
           preset = btn.dataset.preset;
-          presetBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+          presetBtns.forEach((b) => {
+            b.classList.toggle('is-active', b === btn);
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          redraw();
         });
       });
+      densityInput.addEventListener('input', redraw);
+      speedInput.addEventListener('input', redraw);
+      document.addEventListener('visibilitychange', redraw);
+      motion.addEventListener('change', () => {
+        if (motion.matches) speedInput.value = '0';
+        redraw();
+      });
+      new IntersectionObserver(([entry]) => {
+        onScreen = entry.isIntersecting;
+        redraw();
+      }).observe(canvas);
 
       canvas.addEventListener('pointermove', (e) => {
         const rect = canvas.getBoundingClientRect();
         pointer.x = (e.clientX - rect.left) / Math.max(1, rect.width);
         pointer.y = (e.clientY - rect.top) / Math.max(1, rect.height);
+        if (speedInput.value === '0') redraw();
       });
 
       exportBtn.addEventListener('click', () => {
@@ -271,9 +314,7 @@
         link.click();
       });
 
-      window.addEventListener('resize', resize);
-      resize();
-      render();
+      new ResizeObserver(() => { resize(); redraw(); }).observe(canvas);
     </script>
   </body>
 </html>

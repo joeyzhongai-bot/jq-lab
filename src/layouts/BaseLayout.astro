@@ -1,25 +1,36 @@
 ---
 import '@fontsource-variable/inter';
-import '@fontsource-variable/source-serif-4';
+import '@fontsource-variable/source-serif-4/standard.css';
+import '@fontsource-variable/source-serif-4/standard-italic.css';
 import '../styles/tokens.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import CommandPalette from '../components/CommandPalette.astro';
 import { siteConfig } from '../site.config';
+import { stripBase, withBase } from '../utils/url';
 
 interface Props {
   title?: string;
   description?: string;
+  shareImage?: string;
   darkHeader?: boolean;
+  transparentHeader?: boolean;
+  darkBody?: boolean;
 }
 
 const {
   title,
   description = siteConfig.description,
+  shareImage = '/posters/encounter.webp',
   darkHeader = false,
+  transparentHeader = false,
+  darkBody = false,
 } = Astro.props;
 
 const pageTitle = title ? `${title} · ${siteConfig.brandName}` : `${siteConfig.brandName} · ${siteConfig.brandSub}`;
+const localPath = stripBase(Astro.url.pathname);
+const personal = /^\/(me|room|desk|talk|stories)\//.test(localPath);
 const canonicalUrl = new URL(Astro.url.pathname, siteConfig.siteUrl).toString();
 ---
 
@@ -27,11 +38,25 @@ const canonicalUrl = new URL(Astro.url.pathname, siteConfig.siteUrl).toString();
 <html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>{pageTitle}</title>
+    {personal && <meta name="robots" content="noindex,nofollow" />}
+    <meta name="referrer" content="no-referrer" />
+    <link rel="alternate" type="application/json" title="个人 Agent 只读简报" href="/api/lab/briefing" />
+    <link rel="alternate" type="application/json" title="A2A Agent Card" href="/.well-known/agent-card.json" />
     <meta name="description" content={description} />
+    <meta name="application-name" content={siteConfig.brandName} />
+    <meta name="apple-mobile-web-app-title" content={siteConfig.brandName} />
+    <meta property="og:site_name" content={siteConfig.brandName} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    {shareImage && <meta property="og:image" content={new URL(withBase(shareImage), siteConfig.siteUrl).href} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
     <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" type="text/markdown" title="创业者 Agent 代聊说明" href="/agent.md" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link
       rel="alternate"
       type="application/rss+xml"
@@ -39,11 +64,20 @@ const canonicalUrl = new URL(Astro.url.pathname, siteConfig.siteUrl).toString();
       href="/rss.xml"
     />
   </head>
-  <body>
-    <Header dark={darkHeader} />
-    <main>
+  <body id="top" class:list={[{ 'theme-dark': darkBody }]}>
+    <script>
+      const via=new URLSearchParams(location.search).get('via');
+      if(via && ['wechat','wecom','feishu','agent','qr','referral'].includes(via)){
+        try {sessionStorage.setItem('lab:source',via);} catch { /* Strict storage settings. */ }
+      }
+    </script>
+    <a class="skip-link" href="#main">跳到正文</a>
+    <Header dark={darkHeader} transparent={transparentHeader} />
+    <aside hidden data-demo-warning>局域网演示 · 请只用虚构资料</aside>
+    <main id="main">
       <slot />
     </main>
     <Footer />
+    <CommandPalette />
   </body>
 </html>

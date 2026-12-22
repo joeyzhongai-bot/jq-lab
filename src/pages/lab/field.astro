@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import LatentHeroCanvas from '../../components/LatentHeroCanvas.astro';
+import Arrow from '../../components/Arrow.astro';
+---
+<BaseLayout title="悬浮的磁体" description="打开磁力线，看看磁体和超导体之间的磁场。可以切换到透镜阵列和三种动态光影实验。" shareImage="/posters/jinqiu-cube.webp">
+  <article class="experiment">
+    <div class="container">
+      <a href="/lab/"><Arrow angle={180} size={16}/> 互动实验</a>
+      <h1 class="page-h1-serif">悬浮的磁体</h1>
+      <p>打开磁力线，看看超导体上方的磁场。切换箭头还能看到四组光影实验。</p>
+    </div>
+    <div class="stage"><LatentHeroCanvas/></div>
+    <p class="container foot">磁力线按理想迈斯纳态下的无限平面和竖直磁偶极子绘制，供观察磁场分布，未使用实测数据。</p>
+  </article>
+</BaseLayout>
+<style>
+  .experiment { padding:clamp(1.6rem,4vw,4rem) 0 4rem; }
+  .experiment a {display:inline-flex;align-items:center;gap:.6rem;color:var(--accent);min-height:44px;font-size:.93rem;}
+  h1 {margin-block:.9rem;}
+  p {color:#526078;max-width:45em;line-height:1.75;font-size:1rem;}
+  .stage {position:relative;isolation:isolate;overflow:hidden;min-height:clamp(340px,45vw,650px);margin-top:.5rem;}
+  .experiment .foot {font-size:.87rem;padding-top:1rem;border-top:1px solid var(--border);}
+</style>

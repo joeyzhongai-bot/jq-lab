@@ -1,0 +1,14 @@
+---
+import { sections } from '../../site.config';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import '../../styles/lab.css';
+---
+<BaseLayout title={sections.questions.label} description="带上你的亲身经历、不同看法，或找一位愿意一起试的伙伴。" shareImage="/posters/jinqiu-cube.webp">
+  <div class="lab page" id="questions">
+    <noscript>问题和回应需要启用 JavaScript。可以先看看<a href="/insights/" class="inline">{sections.insights.label}</a>。</noscript>
+  </div>
+</BaseLayout>
+<script>
+  import { mountQuestions } from '../../lib/questions';
+  mountQuestions();
+</script>

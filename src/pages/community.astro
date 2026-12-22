@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Introduction from '../components/Introduction.astro';
+import { siteConfig, sections } from '../site.config';
+import '../styles/lab.css';
+---
+<BaseLayout title={siteConfig.community.name} description={siteConfig.community.summary}>
+  <div class="lab page narrow" id="join">
+    <noscript>提交需要启用 JavaScript。可以先读<a class="inline" href="/insights/">{sections.insights.label}</a>。</noscript>
+  </div>
+  <div class="private-letter"><Introduction /></div>
+</BaseLayout>
+<script>
+  import { mountJoin } from '../lib/submit';
+  mountJoin();
+</script>
+<style>
+  .private-letter { background:var(--bg-ink); color:var(--ink-on-dark); }
+  .private-letter:not(:has(:target)), #join:has(+ .private-letter :target) { display:none; }
+  @media(max-width:700px) {
+    #join {padding-top:1.25rem;}
+    #join :global(h1) {font-size:clamp(1.7rem,7.2vw,2rem);}
+    #join :global(.lede) {font-size:.96rem;margin-top:.35rem;}
+    #join :global(.tabs) {margin-top:.6rem;}
+    #join :global(.tabs button) {min-height:44px;}
+    #join :global(.spaced) {margin-top:1rem;}
+    #join :global(.lab-form){gap:.8rem;}
+    #join :global(.field){gap:.3rem;}
+    #join :global(.field textarea){padding:.55rem .8rem;}
+    #join :global(.checks .check){padding:.35rem 0;font-size:.875rem;line-height:1.55;}
+    #join :global(.form-end .solid){flex:1;}
+  }
+</style>
